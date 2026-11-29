@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://sitelabs-com.github.io/sitelabs-graph-ui/latest/sample-graph/" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>Sample graph - Sitelabs-Graph-UI Technical Documentation</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../stylesheets/extra.css" rel="stylesheet" />
+        <link href="../css/version-select.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Sample graph";
+        var mkdocs_page_input_path = "sample-graph.md";
+        var mkdocs_page_url = "/sitelabs-graph-ui/latest/sample-graph/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> Sitelabs-Graph-UI Technical Documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption"><span class="caption-text">Features</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../features/">Features</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Using the page</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../using/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../graph-views/">Graph views</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Serving it</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../serving/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../server-contract/">Server contract</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../installing/">Installing into a project</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Development</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../development/">Overview</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Sample graph</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#running-it">Running it</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#what-is-in-the-graph">What is in the graph</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#queries-to-try">Queries to try</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#the-queries-it-understands">The queries it understands</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#trying-big-graphs">Trying big graphs</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#your-own-graph">Your own graph</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../testing/">Tests</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../graph-size/">How big a graph</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Security</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../security/">Overview</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">References</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="..">All documents</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">Sitelabs-Graph-UI Technical Documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Development</li>
+      <li class="breadcrumb-item active">Sample graph</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/sitelabs-com/sitelabs-graph-ui/edit/main/docs/sample-graph.md" class="icon icon-github"> Edit on GitHub</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="the-sample-graph">The sample graph</h1>
+<blockquote>
+<p><strong>For:</strong> developers of the page, and anyone who wants to try it. <strong>You'll find:</strong> running the page
+on its own with a sample graph, from VS Code or a terminal, what is in the graph, the queries it
+understands, and trying big graphs.</p>
+</blockquote>
+<p><a href="https://github.com/sitelabs-com/sitelabs-graph-ui/blob/main/sample/server.py">sample/server.py</a> is a small server for trying the page <strong>without running
+sitelabs-partitioned-graph or sitelabs-graph-database</strong>. It serves <code>ui/console.html</code> from this checkout,
+the libraries, and every path the page calls (<a href="../server-contract/">Server contract</a>), over the graph in
+<a href="https://github.com/sitelabs-com/sitelabs-graph-ui/blob/main/sample/graph.json">sample/graph.json</a>. It needs Python 3.10 or later and nothing else: the
+standard library only.</p>
+<h2 id="running-it">Running it</h2>
+<p><strong>In VS Code:</strong> open <strong>Run and Debug</strong> (Ctrl+Shift+D, ⇧⌘D on a Mac), choose <strong>Sample graph</strong>, and press
+F5. The browser opens at the page when the server is ready. Stop it with Shift+F5. It needs the
+Python extension (<code>ms-python.python</code>); the configurations are in
+<a href="https://github.com/sitelabs-com/sitelabs-graph-ui/blob/main/.vscode/launch.json">.vscode/launch.json</a>.</p>
+<p><strong>In a terminal:</strong></p>
+<pre><code class="language-bash">python sample/server.py                    # then open http://127.0.0.1:5055/console
+python sample/server.py --people 2000      # with 2,000 more people, for trying big graphs
+python sample/server.py --port 8000 --graph my-graph.json
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--port</code></td>
+<td><code>5055</code></td>
+<td>The port</td>
+</tr>
+<tr>
+<td><code>--host</code></td>
+<td><code>127.0.0.1</code></td>
+<td>The address to listen on: this machine only, unless you change it</td>
+</tr>
+<tr>
+<td><code>--graph</code></td>
+<td><code>sample/graph.json</code></td>
+<td>A graph as JSON (<a href="#your-own-graph">below</a>)</td>
+</tr>
+<tr>
+<td><code>--people</code></td>
+<td><code>0</code></td>
+<td>Adds this many generated people (<a href="#trying-big-graphs">below</a>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Changing the page:</strong> the server reads <code>ui/console.html</code> on every request, so edit it and reload the
+browser. No restart is needed (restart for changes to the server or the graph).</p>
+<p>The server says it has <code>schema</code> and <code>pages</code> (<a href="../serving/#choosing-the-features">Choosing the features</a>),
+so the side panel shows counts and properties, and answers come 500 rows at a time with <strong>More rows</strong>.
+<code>profile</code>, <code>past</code>, <code>cancel</code> and signing in are off.</p>
+<h2 id="what-is-in-the-graph">What is in the graph</h2>
+<p>25 nodes and 72 relationships: three companies, their people, projects and cities.</p>
+<table>
+<thead>
+<tr>
+<th>Label</th>
+<th style="text-align: right;">Nodes</th>
+<th>Properties</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Person</code></td>
+<td style="text-align: right;">14</td>
+<td><code>name</code>, <code>age</code> (three are also <code>Manager</code>)</td>
+</tr>
+<tr>
+<td><code>Company</code></td>
+<td style="text-align: right;">3</td>
+<td><code>name</code>, <code>founded</code>, <code>employees</code></td>
+</tr>
+<tr>
+<td><code>Project</code></td>
+<td style="text-align: right;">4</td>
+<td><code>name</code>, <code>status</code>, <code>budget</code></td>
+</tr>
+<tr>
+<td><code>City</code></td>
+<td style="text-align: right;">4</td>
+<td><code>name</code>, <code>population</code>, <code>country</code></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>From, to</th>
+<th>Properties</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>KNOWS</code></td>
+<td>Person to Person</td>
+<td><code>since</code></td>
+</tr>
+<tr>
+<td><code>MANAGES</code></td>
+<td>Person to Person</td>
+<td></td>
+</tr>
+<tr>
+<td><code>WORKS_AT</code></td>
+<td>Person to Company</td>
+<td><code>role</code>, <code>since</code></td>
+</tr>
+<tr>
+<td><code>WORKS_ON</code></td>
+<td>Person to Project</td>
+<td><code>hours_a_week</code></td>
+</tr>
+<tr>
+<td><code>LIVES_IN</code></td>
+<td>Person to City</td>
+<td></td>
+</tr>
+<tr>
+<td><code>BASED_IN</code></td>
+<td>Company to City</td>
+<td></td>
+</tr>
+<tr>
+<td><code>OWNS</code></td>
+<td>Company to Project</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Node ids are short names (<code>ann</code>, <code>acme</code>, <code>sydney</code>), so <code>{"id": "ann"}</code> works as a parameter.</p>
+<h2 id="queries-to-try">Queries to try</h2>
+<pre><code class="language-cypher">MATCH (a)-[r]-&gt;(b) RETURN a, r, b
+MATCH (p:Person {name: $name})-[r]-(x) RETURN p, r, x                // params: {&quot;name&quot;: &quot;Ann Lee&quot;}
+MATCH (p:Person)-[w:WORKS_AT]-&gt;(c:Company) WHERE c.name = 'Acme Analytics' RETURN p.name, w.role ORDER BY p.name
+MATCH (c:City)&lt;-[:LIVES_IN]-(p) RETURN c.name AS city, count(*) AS people ORDER BY people DESC
+MATCH (p:Person) WHERE p.age &gt;= 40 AND p:Manager RETURN p
+MATCH path = (a)-[:MANAGES]-&gt;(b) RETURN path
+MATCH (n) OPTIONAL MATCH (n)-[r]-&gt;(m) RETURN n, r, m
+MATCH (p:Person) OPTIONAL MATCH (p)-[:MANAGES]-&gt;(m) RETURN p.name, count(m) AS reports ORDER BY reports DESC
+</code></pre>
+<p>Then click a node on <strong>2D</strong> or <strong>3D</strong> and <strong>Expand neighbours</strong>.</p>
+<h2 id="the-queries-it-understands">The queries it understands</h2>
+<p><strong>It is not an openCypher engine.</strong> It understands what the page sends by itself (the side panel's
+lists and queries, expanding, the query it starts with), and queries of this shape:</p>
+<pre><code class="language-text">[EXPLAIN] MATCH [p =] (a:Label {key: value})[-[r:TYPE {key: value}]-&gt;(b:Label)]
+[WHERE condition AND condition ...]
+[[OPTIONAL] MATCH ... [WHERE ...]] ...
+RETURN item, item ...
+[ORDER BY column [DESC], ...] [SKIP n] [LIMIT n]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it understands</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pattern</td>
+<td>One node, or one relationship between two nodes: <code>-&gt;</code>, <code>&lt;-</code>, or <code>-</code> for either way. Labels, a type, and properties to match. <code>p =</code> returns it as a path</td>
+</tr>
+<tr>
+<td>More clauses</td>
+<td>Any number of <code>MATCH</code> and <code>OPTIONAL MATCH</code> clauses, each with one pattern and its own <code>WHERE</code>. A variable named again is the same node or relationship. Where an <code>OPTIONAL MATCH</code> finds nothing, its new variables are <code>null</code>, and its <code>WHERE</code> makes them <code>null</code> rather than dropping the row. Write a longer pattern as several clauses: <code>MATCH (a)-[r]-&gt;(b) MATCH (b)-[s]-&gt;(c)</code></td>
+</tr>
+<tr>
+<td><code>WHERE</code></td>
+<td><code>a.key</code> compared with <code>=</code>, <code>&lt;&gt;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>, <code>CONTAINS</code>, <code>STARTS WITH</code> or <code>ENDS WITH</code>; <code>id(a) = value</code>; <code>a:Label</code>; joined by <code>AND</code></td>
+</tr>
+<tr>
+<td>Values</td>
+<td><code>'text'</code>, <code>"text"</code>, numbers, <code>true</code>, <code>false</code>, <code>null</code>, <code>$parameter</code></td>
+</tr>
+<tr>
+<td><code>RETURN</code></td>
+<td><code>a</code>, <code>a.key</code>, <code>id(a)</code>, <code>type(r)</code>, <code>labels(a)</code>, <code>labels(a)[0]</code>, <code>count(*)</code> or <code>count(a)</code> (which counts by the other items; <code>count(a)</code> leaves out rows where <code>a</code> is <code>null</code>), each with an optional <code>AS name</code>. Any of them of a <code>null</code> is <code>null</code></td>
+</tr>
+<tr>
+<td><code>ORDER BY</code></td>
+<td>A returned column, or its <code>AS</code> name</td>
+</tr>
+<tr>
+<td><code>EXPLAIN</code></td>
+<td>A short plan: the pattern, the condition and what is returned</td>
+</tr>
+<tr>
+<td><code>CALL</code></td>
+<td><code>db.labels()</code> and <code>db.relationshipTypes()</code>, as the page sends them</td>
+</tr>
+</tbody>
+</table>
+<p>Anything else is refused with a message saying what it understands. Writes (<code>CREATE</code>, <code>MERGE</code>, <code>SET</code>,
+<code>DELETE</code>, <code>REMOVE</code>) are refused as read-only, as a real server refuses the page's read-only
+queries. An unclosed or stray bracket is a syntax error with an <code>offset</code>, so the query box marks it.</p>
+<h2 id="trying-big-graphs">Trying big graphs</h2>
+<p><code>--people N</code> adds <code>N</code> generated people (<code>Person</code>, with a <code>name</code> and an <code>age</code>), each <code>KNOWS</code> the one
+before it and up to three others: about 4 relationships a person, all connected. The same <code>N</code> gives
+the same graph every time. For example, with <code>--people 2000</code>:</p>
+<ul>
+<li><code>MATCH (a:Person)-[r:KNOWS]-&gt;(b) RETURN a, r, b</code> draws up to the <strong>Draw up to</strong> limit, and shows when
+  names are hidden (past 300 nodes) and when the graph is too big to read
+  (<a href="../graph-size/">How big a graph</a>).</li>
+<li><strong>Fetch more rows to draw</strong> fetches more pages.</li>
+</ul>
+<p>The <strong>Sample graph, with 2,000 more people</strong> configuration in VS Code runs it this way.</p>
+<h2 id="your-own-graph">Your own graph</h2>
+<p><code>--graph</code> takes a JSON file of the same shape as <a href="https://github.com/sitelabs-com/sitelabs-graph-ui/blob/main/sample/graph.json">sample/graph.json</a>:</p>
+<pre><code class="language-json">{
+ &quot;nodes&quot;: [{&quot;id&quot;: &quot;ann&quot;, &quot;labels&quot;: [&quot;Person&quot;], &quot;properties&quot;: {&quot;name&quot;: &quot;Ann Lee&quot;, &quot;age&quot;: 41}}],
+ &quot;relationships&quot;: [{&quot;id&quot;: &quot;r1&quot;, &quot;type&quot;: &quot;KNOWS&quot;, &quot;start&quot;: &quot;ann&quot;, &quot;end&quot;: &quot;bob&quot;, &quot;properties&quot;: {&quot;since&quot;: 2021}}]
+}
+</code></pre>
+<p>Every relationship's <code>start</code> and <code>end</code> must be a node's <code>id</code>; the server refuses to start otherwise.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../development/" class="btn btn-neutral float-left" title="Overview"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../testing/" class="btn btn-neutral float-right" title="Tests">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/sitelabs-com/sitelabs-graph-ui" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
+        </span>
+    
+    
+      <span><a href="../development/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../testing/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+      <script src="../js/version-select.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

@@ -21,11 +21,17 @@ The title is the server's, from its `config.json`. Buttons for features the serv
 
 ## The side panel
 
-On the left (above the query at phone width):
+On the left (above the query at phone width). It stays in view as the page scrolls.
 
-* **The totals**: nodes, relationships and the current load, when the server has `schema`.
-* **Labels**, **Node types** (with `schema`) and **Relationship types**. With `schema`, each has its
-  count, and each type its properties (`name: type`). Click one to run a query that shows some of them:
+* **The totals**: tiles for the nodes, relationships and current load, when the server has `schema`;
+  otherwise a line saying what the lists are, or what went wrong fetching them.
+* **The filter**: type part of a name to narrow the lists below it. Each section's badge then says how
+  many show of how many ("2/7"); "No matches" when none do.
+* **Labels**, **Node types** (with `schema`) and **Relationship types**, as sections that fold: click a
+  section's heading to fold it or open it, and the browser remembers which you folded. Each row has the
+  label's icon on its colour, as the graph draws it ([Icons](graph-views.md#icons)), or an arrow for a relationship
+  type, and with `schema` its count. A type's properties are listed under it; hover them for their
+  types. Click a row, or Tab to it and press Enter, to run a query that shows some of them:
 
     ```cypher
     MATCH (n:`Person`) RETURN n LIMIT 25
@@ -34,7 +40,7 @@ On the left (above the query at phone width):
 
     Without `schema`, the lists come from `CALL db.labels()` and `CALL db.relationshipTypes()`, with no
     counts.
-* **History** ([below](#history)).
+* **History** ([below](#history)), a section too, with **Clear** in its heading.
 
 Changing the API key loads the lists again.
 
@@ -109,6 +115,7 @@ All in `localStorage`, for this server's address only:
 | `graph-ui.key` | The API key, as typed |
 | `graph-ui.history` | The history: a JSON list of query texts |
 | `graph-ui.theme` | `light` or `dark`, once the ◐ button has been used; otherwise the system's |
+| `graph-ui.folded` | The side panel's folded sections: a JSON list of their ids |
 | `graph-ui.names` | `off` once **Names** has been switched off on a graph tab; `on` again when switched back |
 
 When the browser won't store (a private window, blocked site data), the page still works and forgets

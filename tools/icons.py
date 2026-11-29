@@ -35,8 +35,22 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "ui" / "console.html"
 NAMES = ["user", "users", "building", "landmark", "map-pin", "globe", "folder", "file-text", "book", "package",
          "shopping-cart", "receipt", "wallet", "calendar", "film", "tag", "server", "cpu", "database", "mail", "phone",
-         "link", "briefcase", "graduation-cap", "car", "plane", "shield", "key", "git-branch", "hash", "box", "circle-question-mark"]
+         "link", "briefcase", "graduation-cap", "car", "plane", "shield", "key", "git-branch", "hash", "box", "circle-question-mark",
+         "search", "chevron-right", "clock-3", "waypoints", "shapes", "arrow-right", "x"]        # the side panel's
 START, END = "// <icons>", "// </icons>"
+
+
+NUM = r"-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?"
+
+
+def absolute_start(d: str) -> str:
+    """A path that starts with a relative move (m) made to start with an absolute one (M): joined after another
+    path, an m would move from where that one ended. Pairs after the first are relative line-tos, so they get an l."""
+    m = re.match(rf"\s*m\s*({NUM})[\s,]*({NUM})(.*)", d, re.S)
+    if not m:
+        return d
+    rest = m.group(3)
+    return f"M{m.group(1)} {m.group(2)}" + ("l" + rest.lstrip(" ,") if re.match(rf"[\s,]*{NUM}", rest) else rest)
 
 
 def num(v) -> str:
@@ -52,7 +66,7 @@ def arc_circle(cx, cy, rx, ry) -> str:
 def element_path(tag: str, a: dict) -> str:
     """One SVG element as path data."""
     if tag == "path":
-        return a["d"]
+        return absolute_start(a["d"])
     if tag == "circle":
         return arc_circle(a["cx"], a["cy"], a["r"], a["r"])
     if tag == "ellipse":

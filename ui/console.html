@@ -45,14 +45,42 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 sys
 header { display: flex; gap: 12px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
 header h1 { font-size: 16px; margin: 0 auto 0 0; }
 header input { width: 260px; max-width: 100%; }
-main { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 52px); }
-aside { border-right: 1px solid var(--line); padding: 12px 16px; overflow: auto; background: var(--panel); }
-aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 14px 0 6px; }
-aside ul { list-style: none; padding: 0; margin: 0; }
-aside li { padding: 3px 0; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; }
-aside li:hover { color: var(--accent); }
-aside li small { color: var(--muted); }
-aside .props { color: var(--muted); font-size: 12px; margin: 0 0 4px 10px; cursor: default; }
+main { display: grid; grid-template-columns: 280px 1fr; min-height: calc(100vh - 52px); }
+/* the side panel: totals, a filter, and sections that fold */
+aside { border-right: 1px solid var(--line); padding: 12px 10px 16px; background: var(--panel); display: flex; flex-direction: column; gap: 10px;
+  position: sticky; top: 0; align-self: start; max-height: 100vh; overflow: auto; }
+aside svg { display: block; flex: none; }
+#totals.note { color: var(--muted); font-size: 13px; padding: 2px 4px; }
+#totals.stats { display: grid; grid-template-columns: 1fr 1.45fr .8fr; gap: 6px; }   /* room for "relationships" */
+.stat { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+.stat strong { display: block; font-size: 15px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
+.stat span { display: block; font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.filter { display: flex; align-items: center; gap: 6px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--muted); }
+.filter:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+.filter input { flex: 1; min-width: 0; border: none; background: transparent; padding: 7px 0; font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; outline: none; color: var(--text); }
+.section summary { display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; user-select: none; padding: 6px; border-radius: 6px;
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.section summary::-webkit-details-marker { display: none; }
+.section summary:hover { color: var(--text); background: var(--bg); }
+.section summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.section summary .title { flex: 1; }
+.section .chev svg { transition: transform .15s; }
+.section[open] .chev svg { transform: rotate(90deg); }
+.badge, .item small { font-size: 11px; font-weight: 600; letter-spacing: 0; color: var(--muted); background: var(--code); border-radius: 999px; padding: 1px 7px;
+  font-variant-numeric: tabular-nums; flex: none; }
+aside ul { list-style: none; padding: 0; margin: 2px 0 0; }
+aside li { margin: 1px 0; }
+.item { display: flex; align-items: center; gap: 8px; width: 100%; border: none; background: none; padding: 5px 8px; border-radius: 6px; text-align: left;
+  font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); cursor: pointer; }
+.item:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.item:hover svg { color: var(--accent); }
+.item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.item svg { color: var(--muted); }
+.item .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.props { margin: -2px 8px 4px 32px; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.empty { margin: 2px 0; padding: 4px 8px; font-size: 12px; color: var(--muted); }
+button.link { border: none; background: none; padding: 0 4px; font: 500 11px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; text-transform: none; color: var(--accent); }
+button.link:hover { text-decoration: underline; }
 section { padding: 12px 16px; min-width: 0; }
 select { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 4px; }
 textarea, input { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
@@ -70,12 +98,26 @@ textarea { width: 100%; resize: vertical; }
   border-radius: 6px; max-height: 150px; overflow: auto; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; box-shadow: 0 2px 8px rgb(0 0 0 / 20%); }
 #complete li { padding: 2px 8px; cursor: pointer; border-radius: 4px; }
 #complete li.on { background: var(--accent); color: var(--accent-text); }
-#history li { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+#history .item { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
 #stagewrap { position: relative; }
 #overlay { position: absolute; left: 1px; top: 1px; pointer-events: none; z-index: 1; }   /* the 3D view's names, over its canvas */
 #inspect { position: absolute; z-index: 2; top: 8px; right: 8px; width: min(340px, 60%); max-height: calc(100% - 16px); overflow: auto; padding: 8px; background: var(--panel);
   border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 2px 8px rgb(0 0 0 / 20%); }
-#inspect .row { margin: 0 0 6px; }
+#inspect .row { margin: 8px 0 0; }
+.ihead { display: flex; gap: 10px; align-items: flex-start; }
+.ititle { flex: 1; min-width: 0; }
+.ititle strong { display: block; font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+.chips span { display: inline-block; margin: 3px 4px 0 0; padding: 1px 7px; border-radius: 999px; background: var(--code); color: var(--muted); font-size: 11px; }
+#iprops { margin-top: 10px; font-size: 12.5px; }
+#iprops th { position: static; width: 1%; padding: 4px 10px 4px 0; background: none; color: var(--muted); font-weight: 500; white-space: nowrap; vertical-align: top; }
+#iprops td { padding: 4px 0; overflow-wrap: anywhere; }
+#iprops td.muted { font-style: italic; }
+.iconbtn { border: none; background: none; padding: 3px; border-radius: 6px; color: var(--muted); }
+.iconbtn:hover { color: var(--text); background: var(--bg); }
+.iconbtn svg { display: block; }
+.raw { margin-top: 8px; }
+.raw summary { cursor: pointer; font-size: 12px; color: var(--muted); }
+.raw pre { margin-top: 6px; max-height: 220px; }
 #params { min-height: 38px; }
 .row { display: flex; gap: 8px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
 button { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
@@ -97,12 +139,12 @@ pre { padding: 10px; overflow: auto; font-size: 12px; margin: 0; }
 #stage { width: 100%; height: 560px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; position: relative; }
 #legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 8px 0; font-size: 12px; }
 #legend span { display: inline-flex; align-items: center; gap: 4px; }
-#details { white-space: pre-wrap; overflow-wrap: anywhere; }
+#details { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 11.5px; }
 .float-tooltip-kap { z-index: 2; background: var(--code) !important; color: var(--text) !important; }
 .muted { color: var(--muted); }
 @media (max-width: 760px) {
   main { grid-template-columns: 1fr; }
-  aside { border-right: none; border-bottom: 1px solid var(--line); max-height: 220px; }
+  aside { border-right: none; border-bottom: 1px solid var(--line); max-height: 260px; position: static; }
   header input { width: 100%; }
 }
 </style>
@@ -118,12 +160,26 @@ pre { padding: 10px; overflow: auto; font-size: 12px; margin: 0; }
   <button id="theme" title="Light or dark">◐</button>
 </header>
 <main>
-  <aside>
-    <div id="totals" class="muted">Loading the schema…</div>
-    <h2>Labels</h2><ul id="labels"></ul>
-    <h2 data-needs="schema">Node types</h2><ul id="ntypes"></ul>
-    <h2>Relationship types</h2><ul id="rtypes"></ul>
-    <h2>History <button id="clearhistory" hidden>Clear</button></h2><ul id="history"></ul>
+  <aside aria-label="The graph's labels and types, and the query history">
+    <div id="totals" class="note">Loading the schema…</div>
+    <label class="filter"><span data-icon="search"></span>
+      <input id="filter" type="search" placeholder="Filter labels and types" aria-label="Filter labels and types" autocomplete="off" spellcheck="false"></label>
+    <details class="section" id="sec-labels" open>
+      <summary><span data-icon="tag"></span><span class="title">Labels</span><span class="badge" id="nlabels"></span><span class="chev" data-icon="chevron-right"></span></summary>
+      <ul id="labels"></ul><p class="empty" hidden></p>
+    </details>
+    <details class="section" id="sec-ntypes" data-needs="schema" open>
+      <summary><span data-icon="shapes"></span><span class="title">Node types</span><span class="badge" id="nntypes"></span><span class="chev" data-icon="chevron-right"></span></summary>
+      <ul id="ntypes"></ul><p class="empty" hidden></p>
+    </details>
+    <details class="section" id="sec-rtypes" open>
+      <summary><span data-icon="waypoints"></span><span class="title">Relationship types</span><span class="badge" id="nrtypes"></span><span class="chev" data-icon="chevron-right"></span></summary>
+      <ul id="rtypes"></ul><p class="empty" hidden></p>
+    </details>
+    <details class="section" id="sec-history" open>
+      <summary><span data-icon="clock-3"></span><span class="title">History</span><button id="clearhistory" class="link" type="button" hidden>Clear</button><span class="chev" data-icon="chevron-right"></span></summary>
+      <ul id="history"></ul><p class="empty">Queries you run appear here.</p>
+    </details>
   </aside>
   <section>
     <div class="editor">
@@ -165,9 +221,13 @@ LIMIT 100</textarea>
       <div id="stagewrap">
         <div id="stage" role="img" aria-label="The nodes and relationships in the answer"></div>
         <canvas id="overlay" aria-hidden="true" hidden></canvas>
-        <div id="inspect" hidden>
-          <div class="row"><button id="expand">Expand neighbours</button><button id="closeinspect">Close</button></div>
-          <pre id="details"></pre>
+        <div id="inspect" hidden aria-live="polite">
+          <div class="ihead"><span id="iicon"></span>
+            <div class="ititle"><strong id="iname"></strong><div id="ikinds" class="chips"></div></div>
+            <button id="closeinspect" class="iconbtn" type="button" aria-label="Close" title="Close"><span data-icon="x"></span></button></div>
+          <table id="iprops"></table>
+          <div class="row"><button id="expand">Expand neighbours</button></div>
+          <details class="raw"><summary>JSON</summary><pre id="details"></pre></details>
         </div>
       </div>
       <div id="legend"></div>
@@ -216,36 +276,104 @@ async function call(method, path, body, extra) {
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c])); }
 
-function schemaItem(name, count, q, props) {
-  const li = document.createElement("li");
-  li.innerHTML = `<span>${esc(name)}</span>` + (count === undefined ? "" : `<small>${count.toLocaleString()}</small>`);
-  li.onclick = () => { setQuery(q); run(); };
-  const frag = document.createDocumentFragment(); frag.append(li);
-  if (props && props.length) { const p = document.createElement("div"); p.className = "props";
-    p.textContent = props.map((f) => `${f.name}: ${f.type}`).join(", "); frag.append(p); }
-  return frag;
+// -- colours: each label keeps one colour everywhere (graph, legend, side panel, details), in the order labels are met
+const PALETTE = ["--node", "--node2", "--node3", "--node4", "--node5", "--node6"];
+const labelOrder = new Map();                           // label -> its place: the schema's order, then the order met
+function colourIndex(label) { if (!labelOrder.has(label)) labelOrder.set(label, labelOrder.size); return labelOrder.get(label) % PALETTE.length; }
+// an icon on a disc, as SVG: the disc in a colour (a CSS variable, so it follows the theme), the icon in the background's
+function badge(icon, fillVar, size = 18) {
+  const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+  const disc = document.createElementNS(ns, "circle"), path = document.createElementNS(ns, "path");
+  for (const [k, v] of Object.entries({viewBox: "0 0 24 24", width: size, height: size, "aria-hidden": "true"})) svg.setAttribute(k, v);
+  for (const [k, v] of Object.entries({cx: 12, cy: 12, r: 12})) disc.setAttribute(k, v);
+  disc.style.fill = `var(${fillVar})`;
+  for (const [k, v] of Object.entries({d: ICONS[icon] || ICONS.box, transform: "translate(4.8 4.8) scale(0.6)", fill: "none",
+    "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round"})) path.setAttribute(k, v);
+  path.style.stroke = "var(--panel)";
+  svg.append(disc, path);
+  return svg;
 }
+function labelBadge(label, size) { return badge(iconFor({labels: [label]}), PALETTE[colourIndex(label)], size); }
+
+// -- the side panel ------------------------------------------------------------------------- //
+function svgIcon(name, size = 16) {                     // one of the page's icons, drawn in the text's colour
+  const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), path = document.createElementNS(ns, "path");
+  for (const [k, v] of Object.entries({viewBox: "0 0 24 24", width: size, height: size, fill: "none", stroke: "currentColor",
+    "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true"})) svg.setAttribute(k, v);
+  path.setAttribute("d", ICONS[name] || ICONS.box);
+  svg.append(path);
+  return svg;
+}
+// a row: its icon, its name and count, and for a type its properties; a click runs a query that shows some of them
+function schemaItem(name, count, q, props, icon) {
+  const li = document.createElement("li"), button = document.createElement("button"), label = document.createElement("span");
+  li.dataset.name = name;
+  button.type = "button"; button.className = "item"; button.title = q;
+  label.className = "name"; label.textContent = name;
+  button.append(icon === "arrow-right" ? svgIcon(icon) : labelBadge(name), label);
+  if (count !== undefined) { const c = document.createElement("small"); c.textContent = count.toLocaleString(); button.append(c); }
+  button.onclick = () => { setQuery(q); run(); };
+  li.append(button);
+  if (props && props.length) {
+    const p = document.createElement("div");
+    p.className = "props"; p.textContent = props.map((f) => f.name).join(" · ");
+    p.title = props.map((f) => `${f.name}: ${f.type}`).join("\n");
+    li.append(p);
+  }
+  return li;
+}
+function showTotals(s) {                                // with schema: three tiles; otherwise a line of text
+  const tile = (n, what) => { const d = document.createElement("div"), b = document.createElement("strong"), l = document.createElement("span");
+    d.className = "stat"; b.textContent = n.toLocaleString(); l.textContent = what; d.append(b, l); return d; };
+  $("totals").className = "stats";
+  $("totals").replaceChildren(tile(s.nodes, "nodes"), tile(s.relationships, "relationships"), tile(s.load, "load"));
+}
+function note(text) { $("totals").className = "note"; $("totals").textContent = text; }
+// the filter: narrows the lists by name; each section's badge says how many show
+function applyFilter() {
+  const want = $("filter").value.trim().toLowerCase();
+  for (const [list, badge] of [["labels", "nlabels"], ["ntypes", "nntypes"], ["rtypes", "nrtypes"]]) {
+    const items = [...$(list).children];
+    let shown = 0;
+    for (const li of items) { li.hidden = !!want && !li.dataset.name.toLowerCase().includes(want); shown += !li.hidden; }
+    $(badge).textContent = items.length ? (want ? `${shown}/${items.length}` : items.length) : "";
+    const empty = $(list).nextElementSibling;
+    empty.hidden = shown > 0 || !$("totals").matches(".stats, .listed");
+    empty.textContent = items.length ? "No matches" : "None";
+  }
+}
+$("filter").addEventListener("input", applyFilter);
+// folded sections are remembered in this browser
+function folded() { try { return JSON.parse(store("graph-ui.folded") || "[]"); } catch (e) { return []; } }
+for (const id of folded()) if ($(id)) $(id).open = false;
+document.querySelectorAll("aside details").forEach((d) => d.addEventListener("toggle", () => {
+  store("graph-ui.folded", JSON.stringify([...document.querySelectorAll("aside details")].filter((x) => !x.open).map((x) => x.id)));
+}));
 const nodesQuery = (name) => `MATCH (n:\`${name}\`) RETURN n LIMIT 25`;
 const relsQuery = (name) => `MATCH (a)-[r:\`${name}\`]->(b) RETURN a, r, b LIMIT 25`;
 async function loadSchema() {
   try {
     if (features.schema) {
       const s = await call("GET", "/schema");
-      $("totals").textContent = `${s.nodes.toLocaleString()} nodes, ${s.relationships.toLocaleString()} relationships, load ${s.load}`;
-      $("labels").replaceChildren(...s.labels.map((l) => schemaItem(l.name, l.count, nodesQuery(l.name))));
-      $("ntypes").replaceChildren(...s.node_types.map((t) => schemaItem(t.name, t.count, nodesQuery(t.name), t.properties)));
-      $("rtypes").replaceChildren(...s.relationship_types.map((t) => schemaItem(t.name, t.count, relsQuery(t.name), t.properties)));
+      showTotals(s);
+      s.labels.forEach((l) => colourIndex(l.name));        // colours in the schema's order, the same for every answer
+      $("labels").replaceChildren(...s.labels.map((l) => schemaItem(l.name, l.count, nodesQuery(l.name), null, iconFor({labels: [l.name]}))));
+      $("ntypes").replaceChildren(...s.node_types.map((t) => schemaItem(t.name, t.count, nodesQuery(t.name), t.properties, iconFor({labels: [t.name]}))));
+      $("rtypes").replaceChildren(...s.relationship_types.map((t) => schemaItem(t.name, t.count, relsQuery(t.name), t.properties, "arrow-right")));
       known = [...s.labels.map((l) => l.name), ...s.relationship_types.map((t) => t.name)];
+      applyFilter();
       return;
     }
     const names = async (procedure, field) => (await call("POST", "/opencypher",
       {query: `CALL ${procedure}() YIELD ${field} RETURN ${field}`, read_only: true})).rows.map((r) => r[field]);
     const [labels, types] = await Promise.all([names("db.labels", "label"), names("db.relationshipTypes", "relationshipType")]);
-    $("totals").textContent = "Labels and relationship types";
-    $("labels").replaceChildren(...labels.map((l) => schemaItem(l, undefined, nodesQuery(l))));
-    $("rtypes").replaceChildren(...types.map((t) => schemaItem(t, undefined, relsQuery(t))));
+    note("Labels and relationship types"); $("totals").classList.add("listed");
+    labels.forEach((l) => colourIndex(l));
+    $("labels").replaceChildren(...labels.map((l) => schemaItem(l, undefined, nodesQuery(l), null, iconFor({labels: [l]}))));
+    $("rtypes").replaceChildren(...types.map((t) => schemaItem(t, undefined, relsQuery(t), null, "arrow-right")));
     known = [...labels, ...types];
-  } catch (e) { $("totals").textContent = "The schema: " + e.message; }
+    applyFilter();
+  } catch (e) { note("The schema: " + e.message); applyFilter(); }
 }
 
 function parseParams() {
@@ -407,8 +535,8 @@ const ICONS = {
   "folder": "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z",
   "file-text": "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M10 9H8M16 13H8M16 17H8",
   "book": "M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20",
-  "package": "M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73zM12 22V12M3.29 7L12 12L20.71 7m7.5 4.27 9 5.15",
-  "shopping-cart": "m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25M16 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M6 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+  "package": "M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73zM12 22V12M3.29 7L12 12L20.71 7M7.5 4.27l9 5.15",
+  "shopping-cart": "M2.05 2.05l1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25M16 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M6 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
   "receipt": "M12 17V7M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z",
   "wallet": "M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4",
   "calendar": "M8 2v3M16 2v3M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2ZM3 9h18",
@@ -417,7 +545,7 @@ const ICONS = {
   "server": "M4 2h16a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2ZM4 14h16a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2ZM6 6L6.01 6M6 18L6.01 18",
   "cpu": "M12 20v2M12 2v2M17 20v2M17 2v2M2 12h2M2 17h2M2 7h2M20 12h2M20 17h2M20 7h2M7 20v2M7 2v2M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2ZM9 8h6a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1Z",
   "database": "M3 5a9 3 0 1 0 18 0a9 3 0 1 0 -18 0M3 5V19A9 3 0 0 0 21 19V5M3 12A9 3 0 0 0 21 12",
-  "mail": "m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2Z",
+  "mail": "M22 7l-8.991 5.727a2 2 0 0 1-2.009 0L2 7M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2Z",
   "phone": "M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384",
   "link": "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71",
   "briefcase": "M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z",
@@ -425,11 +553,18 @@ const ICONS = {
   "car": "M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M9 17h6M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
   "plane": "M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z",
   "shield": "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
-  "key": "m2 21 9.6-9.6m7.5 15.5 2.3 2.3a1 1 0 0 1 0 1.4l-2.1 2.1a1 1 0 0 1-1.4 0L4 19M10 7.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0",
+  "key": "M2 21l9.6-9.6M7.5 15.5l2.3 2.3a1 1 0 0 1 0 1.4l-2.1 2.1a1 1 0 0 1-1.4 0L4 19M10 7.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0",
   "git-branch": "M15 6a9 9 0 0 0-9 9V3M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
   "hash": "M4 9L20 9M4 15L20 15M10 3L8 21M16 3L14 21",
-  "box": "M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Zm3.3 7 8.7 5 8.7-5M12 22V12",
+  "box": "M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16ZM3.3 7l8.7 5 8.7-5M12 22V12",
   "circle-question-mark": "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01",
+  "search": "M21 21l-4.34-4.34M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0",
+  "chevron-right": "M9 18l6-6-6-6",
+  "clock-3": "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M12 6v6h4",
+  "waypoints": "M10.586 5.414l-5.172 5.172M18.586 13.414l-5.172 5.172M6 12h12M10 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M10 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M18 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M2 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+  "shapes": "M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1ZM4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1ZM14 17.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0",
+  "arrow-right": "M5 12h14M12 5l7 7-7 7",
+  "x": "M18 6 6 18M6 6l12 12",
 };
 // </icons>
 // a label's icon: the server's choice (config.json "icons": {"Label": "icon"}), else by the words in the label, else a box
@@ -621,17 +756,51 @@ $("names").onchange = () => {
   if (view && current === "g2d") view.nodeCanvasObject(view.nodeCanvasObject());   // setting it again redraws
 };
 let inspected = null, layoutFrom = 0, expandNote = "", fitNext = true;   // fitNext: zoom to fit when the layout next settles
-function showDetails(n) {
-  inspected = n;
+// the details box: who or what it is, its properties as a table, and the JSON folded away (all as text, never HTML)
+function shown(v) {                                     // a property's value, as text
+  if (v === null || v === undefined) return null;
+  if (Array.isArray(v)) return v.map((x) => (typeof x === "object" && x !== null ? JSON.stringify(x) : String(x))).join(", ");
+  if (typeof v === "object") return JSON.stringify(v);
+  return String(v);
+}
+function fillDetails(icon, name, kinds, rows, raw) {
+  $("iicon").replaceChildren(icon);
+  $("iname").textContent = name;
+  $("ikinds").replaceChildren(...kinds.map((k) => { const s = document.createElement("span"); s.textContent = k; return s; }));
+  $("iprops").replaceChildren(...rows.map(([k, v]) => {
+    const tr = document.createElement("tr"), th = document.createElement("th"), td = document.createElement("td"), text = shown(v);
+    th.textContent = k; td.textContent = text === null ? "null" : text; if (text === null) td.className = "muted";
+    tr.append(th, td); return tr;
+  }));
+  $("details").textContent = JSON.stringify(raw, null, 2);
   $("inspect").hidden = false;
-  $("details").textContent = JSON.stringify(n.data || {id: n.id, note: "A relationship's end that the answer didn't return"}, null, 2);
+}
+function showDetails(n) {                               // a node, or a placeholder for one the answer didn't return
+  inspected = n;
+  if (n.data) {
+    const p = n.data.properties || {}, name = p.name ?? p.title;
+    fillDetails(labelBadge(n.data.labels[0] || "", 30), name !== undefined ? String(name) : n.data.labels[0] || String(n.id),
+                n.data.labels, [["id", n.id], ...Object.entries(p)], n.data);
+  } else {
+    fillDetails(badge("circle-question-mark", "--muted", 30), "Not in the answer", ["placeholder"],
+                [["id", n.id], ["why", "A relationship's end that the answer didn't return: expand it, or return it too"]],
+                {id: n.id, note: "A relationship's end that the answer didn't return"});
+  }
+  $("expand").hidden = false;
   $("expand").disabled = extra.done.has(n.id);
   $("expand").textContent = extra.done.has(n.id) ? "Expanded" : "Expand neighbours";
+}
+function showLink(l) {                                  // a relationship: its type, its ends and its properties
+  inspected = null;
+  const r = l.data || {}, end = (o) => (typeof o === "object" ? (shortName(o) || String(o.id)) : String(o));
+  fillDetails(badge("arrow-right", "--relationship", 30), l.type, ["relationship"],
+              [["from", end(l.source)], ["to", end(l.target)], ["id", r.id], ...Object.entries(r.properties || {})], r);
+  $("expand").hidden = true;
 }
 // the graph's data as the library takes it: a node keeps its object, and so its place, between updates
 function graphData(near) {
   const cap = Number($("cap").value), found = collect(cap), theme = tokens(), colours = new Map(), next = new Map();
-  const colour = (label) => { if (!colours.has(label)) colours.set(label, theme.nodes[colours.size % theme.nodes.length]); return colours.get(label); };
+  const colour = (label) => { colours.set(label, true); return theme.nodes[colourIndex(label)]; };   // colours: the labels drawn
   for (const [id, n] of found.kept) {
     const o = drawn.get(id) || {id};
     if (near && o.x === undefined) {                    // beside the node it was expanded from
@@ -642,19 +811,13 @@ function graphData(near) {
     next.set(id, o);
   }
   drawn = next;
-  return {found, colours, data: {nodes: [...next.values()], links: found.links.map((r) => ({source: r.start, target: r.end, type: r.type}))}};
+  return {found, colours, data: {nodes: [...next.values()], links: found.links.map((r) => ({source: r.start, target: r.end, type: r.type, data: r}))}};
 }
 function legend(colours) {
   $("legend").replaceChildren();
-  const svg = (tag, attrs) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
-    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
-  const ink = tokens().panel;
-  for (const [label, c] of colours) {
-    const item = document.createElement("span"), icon = svg("svg", {viewBox: "0 0 24 24", width: 16, height: 16, "aria-hidden": "true"});
-    icon.append(svg("circle", {cx: 12, cy: 12, r: 12, fill: c}),
-      svg("path", {d: ICONS[iconFor({labels: [label]})], transform: "translate(4.8 4.8) scale(0.6)", fill: "none", stroke: ink,
-                   "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round"}));
-    item.append(icon, label || "(no label)");
+  for (const label of [...colours.keys()].sort((a, b) => colourIndex(a) - colourIndex(b) || a.localeCompare(b))) {
+    const item = document.createElement("span");
+    item.append(labelBadge(label, 16), label || "(no label)");
     $("legend").append(item);
   }
 }
@@ -699,7 +862,7 @@ async function draw(kind) {
     .linkDirectionalParticleColor(() => theme.accent)
     .onNodeHover(hoverNode).onLinkHover(hoverLink)
     .linkDirectionalArrowLength(big ? 0 : 3).linkDirectionalArrowRelPos(1)
-    .cooldownTicks(big ? 120 : 300).onNodeClick(showDetails)
+    .cooldownTicks(big ? 120 : 300).onNodeClick(showDetails).onLinkClick(showLink)
     .onNodeDragEnd((o) => { o.fx = o.x; o.fy = o.y; if (kind === "g3d") o.fz = o.z; })     // pinned where it was dropped
     .onNodeRightClick((o) => {                          // let it go: back into the layout
       if (o.fx === undefined) return;
@@ -866,11 +1029,15 @@ function showHistory() {
   const items = history();
   $("clearhistory").hidden = !items.length;
   $("history").replaceChildren(...items.map((q) => {
-    const li = document.createElement("li");
-    li.textContent = q; li.title = q;
-    li.onclick = () => { setQuery(q); $("query").focus(); };
+    const li = document.createElement("li"), button = document.createElement("button"), text = document.createElement("span");
+    button.type = "button"; button.className = "item"; button.title = q;
+    text.className = "name"; text.textContent = q;
+    button.append(text);
+    button.onclick = () => { setQuery(q); $("query").focus(); };
+    li.append(button);
     return li;
   }));
+  $("history").nextElementSibling.hidden = items.length > 0;
 }
 function remember(q) {
   q = q.trim();
@@ -878,7 +1045,7 @@ function remember(q) {
   store("graph-ui.history", JSON.stringify([q, ...history().filter((x) => x !== q)].slice(0, HISTORY)));
   showHistory();
 }
-$("clearhistory").onclick = () => { store("graph-ui.history", "[]"); showHistory(); };
+$("clearhistory").onclick = (e) => { e.preventDefault(); store("graph-ui.history", "[]"); showHistory(); };   // not folding the section
 highlight();
 showHistory();
 
@@ -917,6 +1084,7 @@ $("signout").onclick = async () => {
   await whoami(); loadSchema();
 };
 
+document.querySelectorAll("[data-icon]").forEach((el) => el.replaceChildren(svgIcon(el.dataset.icon, el.classList.contains("chev") ? 14 : 15)));
 async function start() {
   try {
     const r = await fetch("/console/config.json");

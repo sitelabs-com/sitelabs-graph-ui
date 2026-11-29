@@ -30,8 +30,10 @@ properties (`RETURN n.name`) has nothing to draw, and the view says so.
 the line above the graph counts them ("ends not in the answer"). Return the nodes too
 (`RETURN a, r, b`) to see them properly.
 
-Six colours go round the labels in the order they are met; the legend below the graph says which is
-which.
+**Each label keeps one colour** everywhere: in the graph, the legend below it, the side panel and the
+details of a node. Six colours go round the labels in the schema's order (or the order of
+`db.labels()`), then any others in the order they are met, so a label has the same colour from one
+answer to the next. The legend shows the labels drawn.
 
 ## Icons
 
@@ -101,7 +103,8 @@ Each node has its name written under it, and each relationship its type, at its 
 | Right-click a pinned node | Let it go, back into the layout | The same |
 | Hover a node | Its labels and its `name` or `title`, and it, its neighbours and the relationships between them highlighted | The same |
 | Hover a relationship | Its type, and it and its two ends highlighted | The same (3D's thin lines are harder to hit) |
-| Click a node | Everything about it, in a panel | The same |
+| Click a node | Its details, in a box ([below](#details)) | The same |
+| Click a relationship | Its details | The same (3D's thin lines are harder to hit) |
 
 **Highlighting:** while the pointer is on a node, it, its neighbours and the relationships between them
 stay as they are and everything else fades back; on a relationship, it and its two ends do. Highlighted
@@ -133,6 +136,21 @@ and fainter lines. The numbers behind these limits are in [How big a graph](grap
 With `pages`, an answer may have more rows than were fetched. **Fetch more rows to draw** fetches pages
 of 5,000 until there are ten times the limit (enough for the nodes and most of their relationships), or
 none are left.
+
+## Details
+
+Clicking a node opens a box at the top right with:
+
+* its **icon** on its label's colour, its **name** (its `name`, else its `title`, else its first label),
+  and its **labels** as chips;
+* a table of its **id** and its **properties**, as text: values as stored, lists joined with commas,
+  `null` in italics;
+* **Expand neighbours** ([below](#expanding-a-node));
+* the node as the server sent it, under **JSON**, folded away.
+
+Clicking a relationship shows its **type**, the names of the nodes it goes **from** and **to**, its id and
+its properties. A placeholder says it isn't in the answer. Everything in the box is set as text, never
+HTML. The cross closes it.
 
 ## Expanding a node
 

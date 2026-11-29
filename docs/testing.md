@@ -50,9 +50,14 @@ feature on, and `PLAIN`, none.
 | `test_a_new_answer_forgets_what_was_expanded` | A new query clears what was expanded |
 | `test_names_are_drawn_on_the_graph_and_can_be_switched_off` (2D, 3D) | A node's name is drawn, a placeholder's isn't; 3D uses its layer over the view; **Names** off clears them, and is remembered after a reload |
 | `test_nodes_get_icons_by_label` | A label's icon by its words (plurals, camelCase, underscores), the box for anything else, the question mark for a placeholder; a server's choice, and one the page hasn't got ignored; every icon the rules use is in the page; both views draw icons, and the legend shows them |
+| `test_colours_match_and_details_read_as_text` | A label's colour is the same in the side panel, the graph and the legend; a node's details (name, labels, properties as a table, JSON folded), a relationship's (from, to, no expanding), a placeholder's; markup in a property shown as text, not run; lists and nulls; the cross closes it |
 | `test_the_box_highlights_and_shows_where_a_syntax_error_is` | Keywords, labels, parameters, comments and numbers are coloured; the coloured text matches the query; HTML typed into the box isn't run; a syntax error is marked, and typing clears it |
 | `test_completing_labels_and_keywords` | Labels after `:` and keywords complete with Tab and Enter; Escape closes; Tab indents; Escape, then Tab, leaves the box |
 | `test_history_keeps_the_last_queries_not_their_parameters` | Newest first, no repeats; no parameters stored; a click loads one; it survives a reload; **Clear** empties it |
+
+[tests/test_tools.py](../tests/test_tools.py) tests [tools/icons.py](../tools/icons.py): a path that
+starts with a relative move made absolute (joined after another, it would start from that one's end),
+shapes as paths, and that the page has every icon in `NAMES`, with no join left relative.
 
 [tests/test_sample.py](../tests/test_sample.py) tests the [sample graph](sample-graph.md) server:
 

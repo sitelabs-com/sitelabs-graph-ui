@@ -156,7 +156,8 @@ def test_the_page_against_the_sample_server(browser, url):  # noqa: F811
     try:
         page.goto(url + "/console")
         until(page, "document.querySelectorAll('#labels li').length >= 4")
-        assert page.title() == "Sample graph" and "25 nodes" in page.inner_text("#totals")
+        assert page.title() == "Sample graph"
+        assert page.locator("#totals .stat strong").all_inner_texts() == ["25", "72", "1"]   # nodes, relationships, load
         page.click("#rtypes li >> text=KNOWS")                              # the side panel's query for a type
         until(page, "document.querySelector('#table td')")
         page.click(".tabs button[data-pane=g2d]")

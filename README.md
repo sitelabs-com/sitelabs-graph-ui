@@ -27,7 +27,8 @@ the usual editor libraries' language modes use a bare name for the language that
 * **The graph views:** the nodes, relationships and paths in the answer, each node an icon for its
   first label ([Lucide](https://lucide.dev)'s), coloured by first label, with
   each node's name and each relationship's type written on them (up to 300 nodes; **Names** switches
-  them off). Hover for a label, click a node for everything about it. A relationship whose ends the answer didn't
+  them off). Hover for a label; click a node or relationship for its details, as a table. Each label
+  keeps one colour, in the graph, the legend and the side panel. A relationship whose ends the answer didn't
   return gets grey placeholders. Everything from the graph is escaped before it is shown.
 * **Highlighting:** hover a node for it, its neighbours and their relationships, the rest faded back.
 * **Pinning:** drag a node and it stays where you drop it; right-click it to let it go.
@@ -35,7 +36,8 @@ the usual editor libraries' language modes use a bare name for the language that
   relationships), and carry on from there: the way to explore a graph too big to draw. What was
   expanded stays when you switch between 3D and 2D, is drawn whatever the size limit, and goes with the
   next query or **Back to the answer**. It sends `MATCH (a)-[r]-(b) WHERE id(a) = $id RETURN a, r, b`.
-* **Labels and types** beside the query: click one to see some of them.
+* **Labels and types** beside the query, with their icons and counts, a filter, and sections that fold:
+  click one to see some of them.
 * **What a server has beyond that** shows only there: counts and properties (`schema`), paging (`pages`),
   profiles (`profile`), reading the past (`past`), cancelling (`cancel`), and signing in (`login`).
 

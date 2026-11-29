@@ -221,7 +221,7 @@ def test_expanding_a_node_adds_its_neighbours(page, kind):
     page.mouse.down()
     page.mouse.up()
     until(page, "!document.getElementById('inspect').hidden", 20)
-    assert "Ann" in page.inner_text("#details")
+    assert page.inner_text("#iname") == "Ann" and "Person" in page.inner_text("#ikinds")
     page.click("#expand")
     until(page, "document.getElementById('graphnote').textContent.includes('2 of 2 nodes')")
     sent = page.handler.seen[-1]
@@ -326,6 +326,34 @@ def test_nodes_get_icons_by_label(page):
         until(page, "document.getElementById('stage').dataset.laidOut")
         until(page, "document.getElementById('stage').dataset.icons === 'on'")
     assert page.locator("#legend svg path").count() == 1 and page.problems == []   # Person's icon, in the legend
+
+
+def test_colours_match_and_details_read_as_text(page):
+    run(page, "MATCH (a)-[r]->(b) RETURN a, r")
+    page.click(".tabs button[data-pane=g2d]")
+    until(page, "document.getElementById('stage').dataset.laidOut")
+    i = page.evaluate("colourIndex('Person')")
+    # the side panel's disc, the graph's node and the legend's disc: one colour
+    assert page.evaluate("document.querySelector('#labels li svg circle').style.fill") == f"var({page.evaluate('PALETTE')[i]})"
+    assert page.evaluate("drawn.get('a').color") == page.evaluate(f"tokens().nodes[{i}]")
+    assert page.evaluate("document.querySelector('#legend svg circle').style.fill") == f"var({page.evaluate('PALETTE')[i]})"
+    # a node: its name, its labels, its properties as a table, the JSON folded away
+    page.evaluate("showDetails(drawn.get('a')); 0")
+    assert page.inner_text("#iname") == "Ann" and page.inner_text("#ikinds") == "Person"
+    assert page.locator("#iprops th").all_inner_texts() == ["id", "name"] and not page.evaluate("document.querySelector('#inspect .raw').open")
+    assert '"name": "Ann"' in page.evaluate("document.getElementById('details').textContent") and page.is_visible("#expand")
+    # a relationship: its type, its ends, and no expanding
+    page.evaluate("showLink(view.graphData().links[0]); 0")
+    assert page.inner_text("#iname") == "KNOWS" and page.locator("#iprops th").all_inner_texts()[:3] == ["from", "to", "id"]
+    assert page.locator("#iprops td").first.inner_text() == "Ann" and not page.is_visible("#expand")
+    # a placeholder, and markup from the graph: shown as text, never run
+    page.evaluate("showDetails(drawn.get('b')); 0")
+    assert page.inner_text("#iname") == "Not in the answer"
+    page.evaluate("showDetails({id: 'x', data: {labels: ['<b>L</b>'], properties: {name: '<img src=x onerror=window.__x=1>', tags: ['a', 'b'], none: null}}}); 0")
+    assert page.inner_text("#iname") == "<img src=x onerror=window.__x=1>" and page.locator("#inspect img, #inspect b").count() == 0
+    assert page.locator("#iprops td").all_inner_texts()[2:] == ["a, b", "null"] and page.evaluate("window.__x") is None
+    page.click("#closeinspect")
+    assert not page.is_visible("#inspect") and page.problems == []
 
 
 def test_the_box_highlights_and_shows_where_a_syntax_error_is(page):

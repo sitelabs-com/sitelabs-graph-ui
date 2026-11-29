@@ -27,7 +27,8 @@ so it works on a private network. A project keeps a pinned copy of a release
   marks where a syntax error is ([The query box](using.md#the-query-box)).
 * **History:** the last 50 queries in this browser, newest first; their text only, not their
   parameters ([History](using.md#history)).
-* **Labels and types** beside the query: click one to see some of them
+* **Labels and types** beside the query, with their icons and counts, a filter, and sections that fold:
+  click one to see some of them
   ([The side panel](using.md#the-side-panel)).
 
 ## Answers
@@ -38,7 +39,8 @@ so it works on a private network. A project keeps a pinned copy of a release
   icon for its first label ([Lucide](https://lucide.dev)'s, chosen by the label's name or by the
   server), coloured by first
   label, with each node's name and each relationship's type written on them, up to 300 nodes. Hover
-  for a label, click a node for all of it ([Graph views](graph-views.md)).
+  for a label; click a node or a relationship for its details, as a table ([Graph views](graph-views.md#details)).
+  Each label keeps one colour, the same in the side panel and the legend.
 * **Highlighting:** hover a node to see its neighbours and relationships, the rest faded back; hover a
   relationship to see it and its ends ([Graph views](graph-views.md#moving-round)).
 * **Pinning:** drag a node and it stays where you drop it; right-click to let it go

@@ -24,8 +24,9 @@ the usual editor libraries' language modes use a bare name for the language that
 * **History:** the last 50 queries, in this browser, newest first. Click one to load it. Their text
   only, not their parameters, which may be private. **Clear** forgets them.
 * **The answer** as a table (the first 2,000 rows), in 3D, in 2D, or as JSON.
-* **The graph views:** the nodes, relationships and paths in the answer, coloured by first label. Hover
-  for a label, click a node for everything about it. A relationship whose ends the answer didn't
+* **The graph views:** the nodes, relationships and paths in the answer, coloured by first label, with
+  each node's name and each relationship's type written on them (up to 300 nodes; **Names** switches
+  them off). Hover for a label, click a node for everything about it. A relationship whose ends the answer didn't
   return gets grey placeholders. Everything from the graph is escaped before it is shown.
 * **Expanding:** click a node, then **Expand neighbours**, to add what it connects to (its first 100
   relationships), and carry on from there: the way to explore a graph too big to draw. What was

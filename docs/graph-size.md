@@ -45,8 +45,9 @@ The two frame-rate columns are while it is settling and afterwards, moving round
 | "3D is slow" advice | over 2,000 nodes in 3D | Between 31 and 5 fps |
 | Fewer details drawn | over 1,000 nodes | No arrows, shorter layout, coarser 3D |
 | Expanding | 100 relationships a node | One step at a time stays readable |
+| Names on the graph | up to 300 nodes | Past that, the text covers the graph |
 
-They are constants in [ui/console.html](../ui/console.html) (`describe()`, `draw()` and `EXPAND`).
+They are constants in [ui/console.html](../ui/console.html) (`describe()`, `draw()`, `EXPAND` and `NAMES`).
 
 So **expanding** is the way into a big graph: start from one node and grow it
 ([Expanding a node](graph-views.md#expanding-a-node)). Libraries that draw hundreds of thousands of

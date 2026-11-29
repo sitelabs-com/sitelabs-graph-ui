@@ -33,6 +33,26 @@ the line above the graph counts them ("ends not in the answer"). Return the node
 Six colours go round the labels in the order they are met; the legend below the graph says which is
 which.
 
+## Names on the graph
+
+Each node has its name written under it, and each relationship its type, at its middle:
+
+| On | Written | |
+|---|---|---|
+| A node | Its `name`, else its `title`, else its first label | Cut at 24 characters, with "…" |
+| A relationship | Its type | Smaller, in the muted colour |
+| A placeholder | Nothing | Hover for its id |
+
+* **Up to 300 nodes.** Past that the names would cover the graph, so they aren't drawn, and the line
+  above the graph says so. Hover still shows a node's name.
+* **Names** (beside **Draw up to**) switches them off and on, and the choice is remembered in this
+  browser.
+* The text stays the same size on screen however far you zoom, and is outlined in the background
+  colour so it reads over lines.
+* In **2D** the 2D library draws it with the graph. In **3D** it is drawn on a layer over the 3D
+  view, placed at each node's position on screen every frame. It is drawn on top of everything, so a
+  name can show over a node in front of it; names behind the camera aren't drawn.
+
 ## Moving round
 
 | | 3D | 2D |
@@ -40,7 +60,7 @@ which.
 | Drag the background | Turn | Pan |
 | Scroll | Zoom | Zoom |
 | Drag a node | Move it | Move it |
-| Hover | Its labels, and its `name` or `title` | The same |
+| Hover | Its labels, and its `name` or `title`; a relationship's type | The same |
 | Click a node | Everything about it, in a panel | The same |
 
 When the layout settles, the view zooms to fit. Switching tab or theme draws it again. Leaving a graph

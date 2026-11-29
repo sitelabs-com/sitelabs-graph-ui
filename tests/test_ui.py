@@ -244,6 +244,21 @@ def test_a_new_answer_forgets_what_was_expanded(page):
     assert page.evaluate("extra.nodes.size") == 0 and page.evaluate("extra.done.size") == 0
 
 
+@pytest.mark.parametrize("kind", ["g2d", "g3d"])
+def test_names_are_drawn_on_the_graph_and_can_be_switched_off(page, kind):
+    run(page, "MATCH (a)-[r]->(b) RETURN a, r")                         # Ann, and a KNOWS to a placeholder
+    page.click(f".tabs button[data-pane={kind}]")
+    until(page, "document.getElementById('stage').dataset.laidOut")
+    until(page, "document.getElementById('stage').dataset.names === '1'")   # Ann's; a placeholder has none
+    assert page.is_visible("#overlay") == (kind == "g3d")
+    page.uncheck("#names")
+    until(page, "document.getElementById('stage').dataset.names === '0'")
+    page.reload()                                                       # the choice is remembered
+    until(page, "document.querySelector('#labels li')")
+    assert page.evaluate("document.getElementById('names').checked") is False
+    assert page.problems == []
+
+
 def test_the_box_highlights_and_shows_where_a_syntax_error_is(page):
     run(page, "MATCH (p:Person {name: $n}) RETURN p.name // who\nLIMIT 3")
     html = page.inner_html("#highlight")

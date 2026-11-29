@@ -46,6 +46,7 @@ feature on, and `PLAIN`, none.
 | `test_the_page_shows_what_the_server_has` (full, plain) | The title from `config.json`; each feature's buttons shown or hidden; counts only with `schema`; a run sends `read_only` and `page_size` only with `pages`; both graph views lay out, with placeholders; a write is refused and shown; no script errors |
 | `test_expanding_a_node_adds_its_neighbours` (2D, 3D) | Clicking a node shows it; expanding sends its id, read-only, and adds its neighbour; it carries over to the other view; **Back to the answer** removes it |
 | `test_a_new_answer_forgets_what_was_expanded` | A new query clears what was expanded |
+| `test_names_are_drawn_on_the_graph_and_can_be_switched_off` (2D, 3D) | A node's name is drawn, a placeholder's isn't; 3D uses its layer over the view; **Names** off clears them, and is remembered after a reload |
 | `test_the_box_highlights_and_shows_where_a_syntax_error_is` | Keywords, labels, parameters, comments and numbers are coloured; the coloured text matches the query; HTML typed into the box isn't run; a syntax error is marked, and typing clears it |
 | `test_completing_labels_and_keywords` | Labels after `:` and keywords complete with Tab and Enter; Escape closes; Tab indents; Escape, then Tab, leaves the box |
 | `test_history_keeps_the_last_queries_not_their_parameters` | Newest first, no repeats; no parameters stored; a click loads one; it survives a reload; **Clear** empties it |

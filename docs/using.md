@@ -99,6 +99,7 @@ All in `localStorage`, for this server's address only:
 | `graph-ui.key` | The API key, as typed |
 | `graph-ui.history` | The history: a JSON list of query texts |
 | `graph-ui.theme` | `light` or `dark`, once the ◐ button has been used; otherwise the system's |
+| `graph-ui.names` | `off` once **Names** has been switched off on a graph tab; `on` again when switched back |
 
 When the browser won't store (a private window, blocked site data), the page still works and forgets
 them on leaving.

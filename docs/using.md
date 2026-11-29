@@ -40,7 +40,17 @@ Changing the API key loads the lists again.
 
 ## The query box
 
-The page starts with a query that counts the nodes by label. The box:
+The page starts with a query for nodes and their relationships, ready to run (it doesn't run by itself):
+
+```cypher
+MATCH (n)
+OPTIONAL MATCH (n)-[r]->(m)
+RETURN n, r, m
+LIMIT 100
+```
+
+Each row is a node with one of its relationships, or alone when it has none, so the first 100 rows
+are a sample of the graph, not all of it: raise or remove `LIMIT` for more. The box:
 
 * **Colours** keywords, strings, numbers, `$parameters`, `:Labels` and `// comments`.
 * **Completes** as you type: keywords after two letters, and labels and relationship types after a

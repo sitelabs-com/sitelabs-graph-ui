@@ -4,5 +4,8 @@ THIRD-PARTY NAMES AND LICENCES
 3d-force-graph and force-graph (ui/vendor, MIT; 3d-force-graph bundles three.js, MIT)
 All rights lie with the respective copyright and trademark owners: Vasco Asturiano, and the three.js authors.
 
+Lucide icons (ui/console.html, a subset as path data; ISC: ui/vendor/LICENSE-lucide)
+All rights lie with the respective copyright and trademark owners: Lucide Icons and Contributors.
+
 openCypher
 All rights lie with the respective copyright and trademark owners.

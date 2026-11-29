@@ -45,8 +45,10 @@ feature on, and `PLAIN`, none.
 | `test_install_copies_and_checks` | Installing writes a manifest with the version and every file; checking finds a changed file and an added one; installing again replaces its own copy; it refuses a folder it didn't install |
 | `test_the_page_shows_what_the_server_has` (full, plain) | The title from `config.json`; each feature's buttons shown or hidden; counts only with `schema`; a run sends `read_only` and `page_size` only with `pages`; both graph views lay out, with placeholders; a write is refused and shown; no script errors |
 | `test_expanding_a_node_adds_its_neighbours` (2D, 3D) | Clicking a node shows it; expanding sends its id, read-only, and adds its neighbour; it carries over to the other view; **Back to the answer** removes it |
+| `test_a_dragged_node_stays_where_it_is_dropped` (2D, 3D) | Dragging pins a node (its depth too, in 3D), the line above the graph counts it, it stays put while the layout goes on, and a right-click lets it go |
 | `test_a_new_answer_forgets_what_was_expanded` | A new query clears what was expanded |
 | `test_names_are_drawn_on_the_graph_and_can_be_switched_off` (2D, 3D) | A node's name is drawn, a placeholder's isn't; 3D uses its layer over the view; **Names** off clears them, and is remembered after a reload |
+| `test_nodes_get_icons_by_label` | A label's icon by its words (plurals, camelCase, underscores), the box for anything else, the question mark for a placeholder; a server's choice, and one the page hasn't got ignored; every icon the rules use is in the page; both views draw icons, and the legend shows them |
 | `test_the_box_highlights_and_shows_where_a_syntax_error_is` | Keywords, labels, parameters, comments and numbers are coloured; the coloured text matches the query; HTML typed into the box isn't run; a syntax error is marked, and typing clears it |
 | `test_completing_labels_and_keywords` | Labels after `:` and keywords complete with Tab and Enter; Escape closes; Tab indents; Escape, then Tab, leaves the box |
 | `test_history_keeps_the_last_queries_not_their_parameters` | Newest first, no repeats; no parameters stored; a click loads one; it survives a reload; **Clear** empties it |
@@ -56,8 +58,9 @@ feature on, and `PLAIN`, none.
 | Test | What |
 |---|---|
 | `test_the_sample_graph_holds_together` | The graph's counts, labels and types add up |
-| `test_the_pages_own_queries` | The starting query's counts, the label and type lists, a label's and a type's queries, expanding |
+| `test_the_pages_own_queries` | The query the page starts with (read from `console.html`), a count by label, the label and type lists, a label's and a type's queries, expanding |
 | `test_patterns_conditions_and_returns` | Property maps and parameters, `WHERE`, `ORDER BY`, `count(*)`, paths, a keyword inside a string, `SKIP` and `LIMIT`, `EXPLAIN` |
+| `test_optional_match_and_more_clauses` | `OPTIONAL MATCH` with `null`s where it finds nothing, `count(x)` leaving them out, `WHERE` on it, a second `MATCH` starting from the first's variable, `EXPLAIN` of several clauses |
 | `test_what_it_refuses_says_why` | Writes, a syntax error with its offset, longer patterns, and what it can't do, each with its message |
 | `test_generated_people_for_big_graphs` | `--people` adds that many, connected, the same every time |
 | `test_the_server_serves_what_the_page_calls` | The page with its policy, `config.json`, the libraries and nothing else, `/schema`, pages and cursors (each read once), a refused write |

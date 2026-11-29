@@ -19,7 +19,7 @@ The page looks through every value of every row, including lists and maps inside
 
 | Value | Recognised by | Drawn as |
 |---|---|---|
-| A node | `id`, `labels` and `properties` | A dot, coloured by its first label |
+| A node | `id`, `labels` and `properties` | An icon on a disc, both by its first label ([Icons](#icons)) |
 | A relationship | `id`, `type`, `start` and `end` | A line with an arrow, start to end |
 | A path | `nodes` and `relationships` | Its nodes and relationships |
 
@@ -32,6 +32,44 @@ the line above the graph counts them ("ends not in the answer"). Return the node
 
 Six colours go round the labels in the order they are met; the legend below the graph says which is
 which.
+
+## Icons
+
+Each node is a disc in its first label's colour, with an icon for that label on it, and its name under
+it. The legend below the graph shows each label's icon and colour.
+
+The icon comes from the label's name: its words (`BankAccount` is "bank" and "account",
+`home_address` is "home" and "address", plurals too) are looked up in a list of words for each icon,
+and the first icon with a match is the one:
+
+| Icon | For labels with words such as |
+|---|---|
+| A person (`user`) | person, user, member, employee, customer, author, actor, student, contact, manager |
+| People (`users`) | group, team, community |
+| A building (`building`) | company, organisation, business, employer, supplier, vendor, office |
+| A bank (`landmark`) | bank, institution, government, agency |
+| A map pin (`map-pin`) | city, place, location, address, region, site, venue |
+| A globe (`globe`) | country, nation, world |
+| A folder (`folder`) | project, repository, workspace |
+| A document (`file-text`) | document, file, paper, article, report, page, note |
+| Others | book, product, order, transaction, account, event, movie, tag/topic/skill, server, device, database, email, phone, link, job, school, vehicle, flight, policy, key, branch/version, id |
+| A box (`box`) | anything else |
+| A question mark (`circle-question-mark`) | a placeholder: a relationship's end the answer didn't return |
+
+The full list is `ICON_RULES` in [ui/console.html](../ui/console.html). **A server can choose** a
+label's icon in its `config.json` ([Server contract](server-contract.md#consoleconfigjson)), by
+the icon's Lucide name, from those the page has:
+
+```json
+{"icons": {"Customer": "user", "Shipment": "package"}}
+```
+
+* **Up to 1,000 nodes.** Past that, nodes are plain dots, which draw faster (as before icons).
+* The icon's colour is the background's, on the label's colour, so it reads in light and dark.
+* In **3D** the icons are drawn on the layer over the view, like the names, sized by each node's
+  distance, the nearest on top. Far away, where a node is only a few pixels wide, the disc is drawn
+  without its icon. The library's spheres are still there, unseen, so hovering and clicking work as
+  before.
 
 ## Names on the graph
 
@@ -59,11 +97,18 @@ Each node has its name written under it, and each relationship its type, at its 
 |---|---|---|
 | Drag the background | Turn | Pan |
 | Scroll | Zoom | Zoom |
-| Drag a node | Move it | Move it |
+| Drag a node | Move it, and pin it where you drop it | The same |
+| Right-click a pinned node | Let it go, back into the layout | The same |
 | Hover | Its labels, and its `name` or `title`; a relationship's type | The same |
 | Click a node | Everything about it, in a panel | The same |
 
-When the layout settles, the view zooms to fit. Switching tab or theme draws it again. Leaving a graph
+**Pinning:** a node you drag stays where you drop it while the rest of the layout moves around it,
+so you can pull a graph into the shape you want. A pinned node has a second, outer ring in the text colour, and the
+line above the graph counts them ("2 pinned"). Right-click one to let it go. Pins last until the graph
+is drawn again (a new query, another tab, the theme, **Draw up to**); expanding keeps them.
+
+When a graph is first drawn, and after expanding, the view zooms to fit when the layout settles; not
+after dragging, so the view stays where you left it. Switching tab or theme draws it again. Leaving a graph
 tab stops the drawing, so it doesn't keep the GPU busy. 3D needs WebGL; without it the tab says to use
 2D.
 

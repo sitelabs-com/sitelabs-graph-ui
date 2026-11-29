@@ -237,6 +237,34 @@ def test_expanding_a_node_adds_its_neighbours(page, kind):
     assert page.problems == []
 
 
+@pytest.mark.parametrize("kind", ["g2d", "g3d"])
+def test_a_dragged_node_stays_where_it_is_dropped(page, kind):
+    run(page, "ONE")
+    page.click(f".tabs button[data-pane={kind}]")
+    until(page, "document.getElementById('stage').dataset.laidOut")
+    page.wait_for_timeout(700)
+    box = page.locator("#stage").bounding_box()
+    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    page.mouse.move(x, y)
+    page.wait_for_timeout(400)                                           # picking happens on a drawn frame
+    page.mouse.down()
+    for step in range(1, 11):
+        page.mouse.move(x + 8 * step, y + 4 * step)
+        page.wait_for_timeout(30)
+    page.mouse.up()
+    until(page, "drawn.get('a').fx !== undefined", 20)
+    pinned = page.evaluate("[drawn.get('a').fx, drawn.get('a').fy, drawn.get('a').fz]")
+    assert (pinned[2] is not None) == (kind == "g3d")                    # 3D pins its depth too
+    until(page, "document.getElementById('graphnote').textContent.includes('1 pinned')")
+    page.wait_for_timeout(1500)                                          # the layout goes on: the node stays put
+    assert page.evaluate("[drawn.get('a').x, drawn.get('a').y]") == pinned[:2]
+    page.mouse.move(x + 80, y + 40)
+    page.wait_for_timeout(400)
+    page.mouse.click(x + 80, y + 40, button="right")                     # lets it go
+    until(page, "drawn.get('a').fx === undefined", 20)
+    assert page.problems == []
+
+
 def test_a_new_answer_forgets_what_was_expanded(page):
     run(page, "ONE")
     page.evaluate("extra.done.add('a'); extra.nodes.set('z', {id: 'z', labels: ['X'], properties: {}})")
@@ -257,6 +285,23 @@ def test_names_are_drawn_on_the_graph_and_can_be_switched_off(page, kind):
     until(page, "document.querySelector('#labels li')")
     assert page.evaluate("document.getElementById('names').checked") is False
     assert page.problems == []
+
+
+def test_nodes_get_icons_by_label(page):
+    icon = lambda labels: page.evaluate(f"iconFor({{labels: {labels!r}}})")  # noqa: E731
+    assert icon(["Person"]) == "user" and icon(["Company"]) == "building" and icon(["City"]) == "map-pin"
+    assert icon(["Companies"]) == "building" and icon(["BankAccount"]) == "landmark" and icon(["home_address"]) == "map-pin"
+    assert icon(["Widget"]) == "box" and icon([]) == "box" and page.evaluate("iconFor(null)") == "circle-question-mark"
+    page.evaluate("features.icons = {Widget: 'cpu', Person: 'no-such-icon'}")   # the server's choice, if the page has it
+    assert icon(["Widget"]) == "cpu" and icon(["Person"]) == "user"
+    used = page.evaluate("[...ICON_RULES.map(([i]) => i), 'box', 'circle-question-mark']")
+    assert all(page.evaluate(f"!!ICONS[{name!r}]") for name in used)         # every icon the rules use is in the page
+    run(page, "MATCH (a)-[r]->(b) RETURN a, r")
+    for kind in ("g2d", "g3d"):
+        page.click(f".tabs button[data-pane={kind}]")
+        until(page, "document.getElementById('stage').dataset.laidOut")
+        until(page, "document.getElementById('stage').dataset.icons === 'on'")
+    assert page.locator("#legend svg path").count() == 1 and page.problems == []   # Person's icon, in the legend
 
 
 def test_the_box_highlights_and_shows_where_a_syntax_error_is(page):

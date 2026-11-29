@@ -17,6 +17,7 @@
 | [ui/vendor/](../ui/vendor) | The two graph libraries, unchanged from npm, and their licences |
 | [sample/](../sample) | A sample graph server, for trying the page on its own ([Sample graph](sample-graph.md)) |
 | [.vscode/launch.json](../.vscode/launch.json) | Run and Debug configurations for the sample graph |
+| [tools/icons.py](../tools/icons.py) | Writes the node icons into the page, from Lucide ([below](#the-node-icons)) |
 | [install.py](../install.py) | Copies a release into a project, and checks a copy ([Installing](installing.md)) |
 | [VERSION](../VERSION) | The release's version, written into each copy's manifest |
 | [tests/test_ui.py](../tests/test_ui.py) | The page in a real browser against a stand-in server, and the install ([Tests](testing.md)) |
@@ -78,8 +79,26 @@ raise [VERSION](../VERSION).
 The page uses: `ForceGraph3D` / `ForceGraph`, `graphData`, `nodeId`, `nodeColor`, `nodeVal`,
 `nodeLabel`, `linkLabel`, `linkColor`, `linkDirectionalArrowLength`, `linkDirectionalArrowRelPos`,
 `cooldownTicks`, `onNodeClick`, `onEngineStop`, `zoomToFit`, `width`, `height`, `backgroundColor`,
-`_destructor`, and in 3D `showNavInfo`, `nodeResolution` and `linkOpacity`. Check those still work
-after an update; the tests draw and click in both views.
+`_destructor`, `nodeRelSize`, `nodeCanvasObject`, `nodeCanvasObjectMode`, `linkCanvasObject`,
+`linkCanvasObjectMode`, `onRenderFramePre`, `onRenderFramePost`, `onNodeDragEnd`, `onNodeRightClick`,
+`d3ReheatSimulation`, and in 3D `showNavInfo`,
+`nodeResolution`, `linkOpacity`, `nodeOpacity`, `camera` and `graph2ScreenCoords`. Check those still
+work after an update; the tests draw and click in both views.
+
+### The node icons
+
+The icons are [Lucide](https://lucide.dev)'s (ISC, [ui/vendor/LICENSE-lucide](../ui/vendor/LICENSE-lucide)),
+a subset of them written into `console.html` as path data between its `// <icons>` and `// </icons>`
+lines. They are part of the page, not a file a server serves, so adding them changed nothing for servers.
+[tools/icons.py](../tools/icons.py) writes them from an unpacked `lucide-static` package:
+
+```bash
+curl -sLO https://registry.npmjs.org/lucide-static/-/lucide-static-1.70.0.tgz && tar xzf lucide-static-1.70.0.tgz
+python tools/icons.py package             # the icons in NAMES, into console.html
+```
+
+To add one: add its Lucide name to `NAMES` in `tools/icons.py`, run it, and give it words in
+`ICON_RULES` in `console.html` ([Icons](graph-views.md#icons)).
 
 ## The docs
 
@@ -91,7 +110,7 @@ them, and on every tag, with [mike](https://github.com/jimporter/mike): one site
 to the release it installs (its `MANIFEST.json` says which), so its links describe the page it
 serves. sitelabs-graph-security's site is set up the same way.
 
-* **Every page starts with a menu**, for reading them on GitHub, between ``. [tools/docs.py](../tools/docs.py) writes it, and `mkdocs.yml`'s `nav` (the site's
+* **Every page starts with a menu**, for reading them on GitHub, between two HTML comments, `menu` and `/menu`. [tools/docs.py](../tools/docs.py) writes it, and `mkdocs.yml`'s `nav` (the site's
   sidebar), from its `GROUPS`; [docs/sitedocs.py](sitedocs.py) holds the sections.
 * **On the site**, [mkdocs_hooks.py](../mkdocs_hooks.py) leaves the menu out (the sidebar is the menu),
   and points links into the code (`../install.py`) at the file on GitHub.

@@ -96,7 +96,7 @@ td code { padding: 1px 4px; font-size: 12px; }
 pre { padding: 10px; overflow: auto; font-size: 12px; margin: 0; }
 #stage { width: 100%; height: 560px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; position: relative; }
 #legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 8px 0; font-size: 12px; }
-#legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+#legend span { display: inline-flex; align-items: center; gap: 4px; }
 #details { white-space: pre-wrap; overflow-wrap: anywhere; }
 .float-tooltip-kap { z-index: 2; background: var(--code) !important; color: var(--text) !important; }
 .muted { color: var(--muted); }
@@ -128,7 +128,10 @@ pre { padding: 10px; overflow: auto; font-size: 12px; margin: 0; }
   <section>
     <div class="editor">
       <pre id="highlight" aria-hidden="true"></pre>
-      <textarea id="query" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Query">MATCH (n) RETURN labels(n)[0] AS type, count(n) AS n ORDER BY type</textarea>
+      <textarea id="query" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Query">MATCH (n)
+OPTIONAL MATCH (n)-[r]->(m)
+RETURN n, r, m
+LIMIT 100</textarea>
       <ul id="complete" role="listbox" aria-label="Suggestions" hidden></ul>
     </div>
     <textarea id="params" spellcheck="false" aria-label="Parameters" placeholder='Parameters, as JSON: {"name": "Ann"}'></textarea>
@@ -390,7 +393,104 @@ function title(n) {
   const p = n.data.properties;
   return `${n.data.labels.join(":")} ${p.name ?? p.title ?? ""}`.trim();
 }
-// -- names on the graph: drawn as canvas text (never HTML), so nothing from the graph needs escaping --- //
+// -- icons and names on the graph: drawn on canvases (never HTML), so nothing from the graph needs escaping -- //
+// <icons>
+// Lucide 1.70.0 (https://lucide.dev, ISC: vendor/LICENSE-lucide), written by tools/icons.py: edit that, not these.
+const ICONS = {
+  "user": "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0",
+  "users": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0",
+  "building": "M12 10h.01M12 14h.01M12 6h.01M16 10h.01M16 14h.01M16 6h.01M8 10h.01M8 14h.01M8 6h.01M9 22v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2Z",
+  "landmark": "M10 18v-7M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949zM14 18v-7M18 18v-7M3 22h18M6 18v-7",
+  "map-pin": "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+  "globe": "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20",
+  "folder": "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z",
+  "file-text": "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M10 9H8M16 13H8M16 17H8",
+  "book": "M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20",
+  "package": "M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73zM12 22V12M3.29 7L12 12L20.71 7m7.5 4.27 9 5.15",
+  "shopping-cart": "m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25M16 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M6 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+  "receipt": "M12 17V7M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z",
+  "wallet": "M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4",
+  "calendar": "M8 2v3M16 2v3M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2ZM3 9h18",
+  "film": "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2ZM7 3v18M3 7.5h4M3 12h18M3 16.5h4M17 3v18M17 7.5h4M17 16.5h4",
+  "tag": "M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42zM7 7.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0",
+  "server": "M4 2h16a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2ZM4 14h16a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2ZM6 6L6.01 6M6 18L6.01 18",
+  "cpu": "M12 20v2M12 2v2M17 20v2M17 2v2M2 12h2M2 17h2M2 7h2M20 12h2M20 17h2M20 7h2M7 20v2M7 2v2M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2ZM9 8h6a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1Z",
+  "database": "M3 5a9 3 0 1 0 18 0a9 3 0 1 0 -18 0M3 5V19A9 3 0 0 0 21 19V5M3 12A9 3 0 0 0 21 12",
+  "mail": "m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2Z",
+  "phone": "M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384",
+  "link": "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71",
+  "briefcase": "M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z",
+  "graduation-cap": "M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0zM22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5",
+  "car": "M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M9 17h6M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+  "plane": "M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z",
+  "shield": "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
+  "key": "m2 21 9.6-9.6m7.5 15.5 2.3 2.3a1 1 0 0 1 0 1.4l-2.1 2.1a1 1 0 0 1-1.4 0L4 19M10 7.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0",
+  "git-branch": "M15 6a9 9 0 0 0-9 9V3M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+  "hash": "M4 9L20 9M4 15L20 15M10 3L8 21M16 3L14 21",
+  "box": "M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Zm3.3 7 8.7 5 8.7-5M12 22V12",
+  "circle-question-mark": "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01",
+};
+// </icons>
+// a label's icon: the server's choice (config.json "icons": {"Label": "icon"}), else by the words in the label, else a box
+const ICON_RULES = [
+  ["user", ["person", "people", "user", "member", "employee", "customer", "author", "actor", "patient", "student", "contact", "manager", "staff", "individual"]],
+  ["users", ["group", "team", "community", "crew"]],
+  ["building", ["company", "organisation", "organization", "org", "business", "employer", "firm", "supplier", "vendor", "office"]],
+  ["landmark", ["bank", "institution", "government", "agency"]],
+  ["map-pin", ["city", "place", "location", "address", "region", "site", "venue", "area", "town"]],
+  ["globe", ["country", "nation", "world", "continent"]],
+  ["folder", ["project", "folder", "repository", "repo", "workspace"]],
+  ["file-text", ["document", "doc", "file", "paper", "article", "report", "page", "note", "post"]],
+  ["book", ["book", "publication", "journal", "chapter"]],
+  ["package", ["product", "item", "package", "sku", "asset", "part"]],
+  ["shopping-cart", ["order", "purchase", "cart", "basket"]],
+  ["receipt", ["transaction", "payment", "invoice", "transfer"]],
+  ["wallet", ["account", "wallet", "card"]],
+  ["calendar", ["event", "meeting", "date", "appointment", "day"]],
+  ["film", ["movie", "film", "video", "show", "episode"]],
+  ["tag", ["tag", "topic", "category", "keyword", "skill", "genre", "subject"]],
+  ["server", ["server", "host", "machine", "instance", "cluster", "service"]],
+  ["cpu", ["device", "computer", "sensor", "hardware"]],
+  ["database", ["database", "table", "dataset", "schema", "store"]],
+  ["mail", ["email", "mail", "message"]],
+  ["phone", ["phone", "call", "mobile"]],
+  ["link", ["url", "link", "website", "web", "domain"]],
+  ["briefcase", ["job", "role", "position", "occupation"]],
+  ["graduation-cap", ["school", "university", "course", "degree", "college"]],
+  ["car", ["vehicle", "car", "truck"]],
+  ["plane", ["flight", "airport", "airline", "plane"]],
+  ["shield", ["policy", "permission", "security", "rule"]],
+  ["key", ["key", "credential", "token", "secret"]],
+  ["git-branch", ["branch", "commit", "version", "release"]],
+  ["hash", ["id", "identifier", "number", "code"]],
+];
+const ICONS_UP_TO = 1000;                               // past this many nodes: plain dots, which draw faster
+function iconFor(n) {                                   // n: the node from the answer, or null for a placeholder
+  if (!n) return "circle-question-mark";
+  const label = n.labels[0] || "", chosen = (features.icons || {})[label];
+  if (chosen && ICONS[chosen]) return chosen;
+  const words = label.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
+    .flatMap((w) => [w, w.replace(/(ies)$/, "y"), w.replace(/s$/, "")]);
+  const rule = ICON_RULES.find(([, ws]) => words.some((w) => ws.includes(w)));
+  return rule ? rule[0] : "box";
+}
+const glyphs = new Map();
+function glyph(name) { if (!glyphs.has(name)) glyphs.set(name, new Path2D(ICONS[name])); return glyphs.get(name); }
+// a node: a disc in its label's colour, ringed in the background's, with its icon on it in the background's colour
+function nodeIcon(ctx, o, x, y, r, theme, ring, px) {    // px: the radius on screen
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI);
+  ctx.fillStyle = o.color; ctx.fill();
+  ctx.lineWidth = ring; ctx.strokeStyle = theme.panel; ctx.stroke();
+  if (o.fx !== undefined) {                             // pinned: a second ring, in the text's colour, which every label colour shows
+    ctx.beginPath(); ctx.arc(x, y, r + ring * 1.6, 0, 2 * Math.PI);
+    ctx.lineWidth = ring * 1.3; ctx.strokeStyle = theme.text; ctx.stroke();
+  }
+  if (px < 4) return;                                   // too small to make out: the colour says enough
+  const s = (r * 1.2) / 24;                             // Lucide draws in a 24 x 24 box, with 2-wide strokes
+  ctx.save(); ctx.translate(x - 12 * s, y - 12 * s); ctx.scale(s, s);
+  ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = theme.panel;
+  ctx.stroke(glyph(o.icon)); ctx.restore();
+}
 let overlayFrame = 0;
 function shortName(o) {                                 // a node's name, or else its first label; nothing for a placeholder
   if (!o.data) return "";
@@ -398,6 +498,7 @@ function shortName(o) {                                 // a node's name, or els
   return s.length > 24 ? s.slice(0, 23) + "…" : s;
 }
 function namesShown() { return $("names").checked && drawn.size <= NAMES; }
+function iconsShown() { return drawn.size <= ICONS_UP_TO; }
 function label(ctx, s, x, y, size, colour, outline) {   // outlined in the background colour, so it reads over lines
   ctx.font = `${size}px system-ui, -apple-system, "Segoe UI", sans-serif`;
   ctx.textAlign = "center"; ctx.textBaseline = "top";
@@ -405,24 +506,31 @@ function label(ctx, s, x, y, size, colour, outline) {   // outlined in the backg
   ctx.strokeText(s, x, y); ctx.fillStyle = colour; ctx.fillText(s, x, y);
 }
 // 2D: the library calls these for each node and relationship on every frame, in graph units (scale: pixels per unit)
-function names2d(theme) {
+const SIZE_2D = 6;                                      // nodeRelSize with icons: a node's radius is this x sqrt(nodeVal)
+function decorate2d(theme) {
   let count = 0;
+  const icons = iconsShown();
+  if (icons) view.nodeRelSize(SIZE_2D);                 // the library uses it for clicks and arrows too, so they match
   view.onRenderFramePre(() => { count = 0; })
-    .onRenderFramePost(() => { $("stage").dataset.names = count; })
-    .nodeCanvasObjectMode(() => "after").linkCanvasObjectMode(() => "after")
+    .onRenderFramePost(() => { $("stage").dataset.names = count; $("stage").dataset.icons = icons ? "on" : "off"; })
+    .nodeCanvasObjectMode(() => (icons ? "replace" : "after")).linkCanvasObjectMode(() => "after")
     .nodeCanvasObject((o, ctx, scale) => {
+      const r = Math.sqrt(o.expanded ? 3 : 1) * (icons ? SIZE_2D : 4);
+      if (icons) nodeIcon(ctx, o, o.x, o.y, r, theme, 1.5 / scale, r * scale);
       if (!namesShown() || !shortName(o)) return;
-      const r = Math.sqrt(o.expanded ? 3 : 1) * 4;     // the library's radius: nodeRelSize (4) x sqrt(nodeVal)
-      label(ctx, shortName(o), o.x, o.y + r + 1.5 / scale, 11 / scale, theme.text, theme.panel); count++;
+      label(ctx, shortName(o), o.x, o.y + r + (icons && o.fx !== undefined ? 4.5 : 1.5) / scale, 11 / scale, theme.text, theme.panel); count++;
     })
     .linkCanvasObject((l, ctx, scale) => {
       if (!namesShown() || !l.type || typeof l.source !== "object") return;
       label(ctx, l.type, (l.source.x + l.target.x) / 2, (l.source.y + l.target.y) / 2 - 4.5 / scale, 9 / scale, theme.muted, theme.panel);
     });
 }
-// 3D: the library draws in WebGL, so names go on a 2D canvas over it, placed each frame at the nodes' screen positions
-function names3d(theme) {
-  const stage = $("stage"), canvas = $("overlay"), ctx = canvas.getContext("2d"), me = view;
+// 3D: the library draws in WebGL, so icons and names go on a 2D canvas over it, placed each frame at the nodes'
+// screen positions and sized by their distance, the farthest first. The library's spheres stay, unseen, for hovering
+// and clicking.
+function decorate3d(theme) {
+  const stage = $("stage"), canvas = $("overlay"), ctx = canvas.getContext("2d"), me = view, icons = iconsShown();
+  if (icons) view.nodeOpacity(0);
   canvas.hidden = false;
   const frame = () => {
     if (view !== me) return;
@@ -433,28 +541,39 @@ function names3d(theme) {
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
     let count = 0;
-    if (namesShown()) {
+    const names = namesShown();
+    if (names || icons) {
       const cam = view.camera(), m = cam.matrixWorld.elements, p = cam.position;
-      const ahead = (o) => (o.x - p.x) * -m[8] + (o.y - p.y) * -m[9] + (o.z - p.z) * -m[10] > 0;   // not behind the camera
+      const depth = (o) => (o.x - p.x) * -m[8] + (o.y - p.y) * -m[9] + (o.z - p.z) * -m[10];   // > 0: in front of the camera
       const at = (o) => view.graph2ScreenCoords(o.x, o.y, o.z);
-      for (const l of view.graphData().links) {
+      if (names) for (const l of view.graphData().links) {
         if (!l.type || typeof l.source !== "object" || l.source.x === undefined) continue;
         const mid = {x: (l.source.x + l.target.x) / 2, y: (l.source.y + l.target.y) / 2, z: (l.source.z + l.target.z) / 2};
-        if (!ahead(mid)) continue;
+        if (depth(mid) <= 0) continue;
         const s = at(mid);
         if (s.x >= 0 && s.x <= w && s.y >= 0 && s.y <= h) label(ctx, l.type, s.x, s.y - 5, 9, theme.muted, theme.panel);
       }
+      const shown = [];
       for (const o of drawn.values()) {
-        const name = shortName(o);
-        if (!name || o.x === undefined || !ahead(o)) continue;
+        if (o.x === undefined) continue;
+        const d = depth(o);
+        if (d <= 0) continue;
         const s = at(o);
-        if (s.x < 0 || s.x > w || s.y < 0 || s.y > h) continue;
-        // just below the sphere, however near it is: its radius (nodeRelSize 4 x cbrt(nodeVal)) along the camera's up, on screen
-        const r = Math.cbrt(o.expanded ? 3 : 1) * 4, top = at({x: o.x + m[4] * r, y: o.y + m[5] * r, z: o.z + m[6] * r});
-        label(ctx, name, s.x, s.y + Math.hypot(top.x - s.x, top.y - s.y) + 2, 11, theme.text, theme.panel); count++;
+        // the sphere's radius on screen: its radius (nodeRelSize 4 x cbrt(nodeVal)) along the camera's up, projected
+        const r3 = Math.cbrt(o.expanded ? 3 : 1) * 4, top = at({x: o.x + m[4] * r3, y: o.y + m[5] * r3, z: o.z + m[6] * r3});
+        const r = Math.hypot(top.x - s.x, top.y - s.y);
+        if (s.x < -r || s.x > w + r || s.y < -r || s.y > h + r) continue;
+        shown.push({o, s, r, d});
+      }
+      shown.sort((a, b) => b.d - a.d);                  // the farthest first, so nearer ones cover them
+      for (const {o, s, r} of shown) {
+        if (icons) nodeIcon(ctx, o, s.x, s.y, r, theme, Math.max(1, r / 8), r);
+        const name = names && shortName(o);
+        if (name) { label(ctx, name, s.x, s.y + r + (icons && o.fx !== undefined ? 2 + Math.max(1, r / 8) * 2.3 : 2), 11, theme.text, theme.panel); count++; }
       }
     }
     stage.dataset.names = count;
+    stage.dataset.icons = icons ? "on" : "off";
     overlayFrame = requestAnimationFrame(frame);
   };
   overlayFrame = requestAnimationFrame(frame);
@@ -464,7 +583,7 @@ $("names").onchange = () => {
   store("graph-ui.names", $("names").checked ? "on" : "off");
   if (view && current === "g2d") view.nodeCanvasObject(view.nodeCanvasObject());   // setting it again redraws
 };
-let inspected = null, layoutFrom = 0, expandNote = "";
+let inspected = null, layoutFrom = 0, expandNote = "", fitNext = true;   // fitNext: zoom to fit when the layout next settles
 function showDetails(n) {
   inspected = n;
   $("inspect").hidden = false;
@@ -482,7 +601,7 @@ function graphData(near) {
       const spread = () => (Math.random() - 0.5) * 30;
       o.x = near.x + spread(); o.y = near.y + spread(); if (near.z !== undefined) o.z = near.z + spread();
     }
-    o.data = n; o.color = n ? colour(n.labels[0] || "") : theme.muted; o.expanded = extra.done.has(id);
+    o.data = n; o.color = n ? colour(n.labels[0] || "") : theme.muted; o.expanded = extra.done.has(id); o.icon = iconFor(n);
     next.set(id, o);
   }
   drawn = next;
@@ -490,13 +609,19 @@ function graphData(near) {
 }
 function legend(colours) {
   $("legend").replaceChildren();
+  const svg = (tag, attrs) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+  const ink = tokens().panel;
   for (const [label, c] of colours) {
-    const item = document.createElement("span"), dot = document.createElement("i");
-    dot.style.background = c;
-    item.append(dot, label || "(no label)");
+    const item = document.createElement("span"), icon = svg("svg", {viewBox: "0 0 24 24", width: 16, height: 16, "aria-hidden": "true"});
+    icon.append(svg("circle", {cx: 12, cy: 12, r: 12, fill: c}),
+      svg("path", {d: ICONS[iconFor({labels: [label]})], transform: "translate(4.8 4.8) scale(0.6)", fill: "none", stroke: ink,
+                   "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round"}));
+    item.append(icon, label || "(no label)");
     $("legend").append(item);
   }
 }
+function pinned() { let n = 0; for (const o of drawn.values()) if (o.fx !== undefined) n++; return n; }
 function describe(kind, found, extraText) {
   const n = found.kept.size;
   // measured (README.md#how-big-a-graph): past these, the picture stops saying anything
@@ -505,7 +630,8 @@ function describe(kind, found, extraText) {
   const names = $("names").checked && n > NAMES ? ` Names show up to ${NAMES} nodes: hover for them.` : "";
   $("graphnote").textContent = `${n} of ${found.totalNodes} nodes, ${found.links.length} of ${found.totalRels} relationships` +
     (found.missing ? `, ${found.missing} ends not in the answer` : "") + (cursor ? ", more rows not fetched" : "") +
-    (extra.done.size ? `, ${extra.done.size} expanded` : "") + (extraText ? `. ${extraText}` : "") + advice + names;
+    (extra.done.size ? `, ${extra.done.size} expanded` : "") + (pinned() ? `, ${pinned()} pinned (right-click one to let it go)` : "") +
+    (extraText ? `. ${extraText}` : "") + advice + names;
 }
 async function draw(kind) {
   const me = ++drawing;                                 // a later draw replaces this one
@@ -524,21 +650,27 @@ async function draw(kind) {
   catch (e) { $("graphnote").textContent = e.message; return; }
   if (me !== drawing || current !== kind) return;      // the tab or the answer changed while it loaded
   const theme = tokens();
-  layoutFrom = performance.now(); expandNote = "";
+  layoutFrom = performance.now(); expandNote = ""; fitNext = true;
   describe(kind, found, "Laying it out…");
   view = new Graph(stage).width(stage.clientWidth).height(stage.clientHeight)
     .backgroundColor(theme.panel).nodeId("id").nodeColor("color").nodeVal((x) => (x.expanded ? 3 : 1))
     .nodeLabel((x) => esc(title(x))).linkLabel((x) => esc(x.type)).linkColor(() => theme.relationship)
     .linkDirectionalArrowLength(big ? 0 : 3).linkDirectionalArrowRelPos(1)
-    .cooldownTicks(big ? 120 : 300).onNodeClick(showDetails);
+    .cooldownTicks(big ? 120 : 300).onNodeClick(showDetails)
+    .onNodeDragEnd((o) => { o.fx = o.x; o.fy = o.y; if (kind === "g3d") o.fz = o.z; })     // pinned where it was dropped
+    .onNodeRightClick((o) => {                          // let it go: back into the layout
+      if (o.fx === undefined) return;
+      o.fx = o.fy = o.fz = undefined;
+      view.d3ReheatSimulation();
+    });
   if (kind === "g3d") view.showNavInfo(false).nodeResolution(big ? 4 : 8).linkOpacity(big ? 0.25 : 0.5);
-  if (kind === "g3d") names3d(theme); else names2d(theme);
+  if (kind === "g3d") decorate3d(theme); else decorate2d(theme);
   const started = view;
   view.onEngineStop(() => {
     if (view !== started) return;
     stage.dataset.laidOut = ((performance.now() - layoutFrom) / 1000).toFixed(2);
     describe(kind, collect(Number($("cap").value)), expandNote || `Laid out in ${stage.dataset.laidOut} s`);
-    view.zoomToFit(400, 30);
+    if (fitNext) { fitNext = false; view.zoomToFit(400, 30); }   // not after a drag: the view stays where you put it
   });
   view.graphData(data);
   legend(colours);
@@ -558,7 +690,7 @@ async function expand() {
     $("resetgraph").hidden = false;
     delete $("stage").dataset.laidOut;
     const {found, colours, data} = graphData(n);
-    layoutFrom = performance.now();
+    layoutFrom = performance.now(); fitNext = true;
     expandNote = !out.rows.length ? "It has no neighbours" :
       out.rows.length >= EXPAND ? `Showing its first ${EXPAND} relationships` : "";
     view.graphData(data);

@@ -29,6 +29,9 @@ The page calls only its own server (`connect-src 'self'`), at these paths. Every
  "login": {"sso": true, "keys": true}}
 ```
 
+`icons`, optional, chooses labels' icons by Lucide name, from those the page has: `{"Customer": "user"}`
+([Icons](graph-views.md#icons)); a name the page doesn't have is ignored.
+
 `title` names the page and its tab. Each other field turns on a [feature](#optional-features); a
 missing one is off. When the file can't be fetched, every feature is off and the title is
 "Graph console".

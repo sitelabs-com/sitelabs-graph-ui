@@ -34,9 +34,13 @@ so it works on a private network. A project keeps a pinned copy of a release
 
 * **A table** of the first 2,000 rows, **JSON** of the whole answer, and **3D** and **2D** graph views
   ([The answer](using.md#the-answer)).
-* **The graph views** draw the nodes, relationships and paths anywhere in the answer, coloured by first
+* **The graph views** draw the nodes, relationships and paths anywhere in the answer, each node as an
+  icon for its first label ([Lucide](https://lucide.dev)'s, chosen by the label's name or by the
+  server), coloured by first
   label, with each node's name and each relationship's type written on them, up to 300 nodes. Hover
   for a label, click a node for all of it ([Graph views](graph-views.md)).
+* **Pinning:** drag a node and it stays where you drop it; right-click to let it go
+  ([Graph views](graph-views.md#moving-round)).
 * **Expanding:** click a node, then **Expand neighbours**, to add what it connects to, and carry on
   from there: the way to explore a graph too big to draw
   ([Expanding](graph-views.md#expanding-a-node)).

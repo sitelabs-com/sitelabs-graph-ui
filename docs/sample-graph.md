@@ -77,6 +77,8 @@ MATCH (p:Person)-[w:WORKS_AT]->(c:Company) WHERE c.name = 'Acme Analytics' RETUR
 MATCH (c:City)<-[:LIVES_IN]-(p) RETURN c.name AS city, count(*) AS people ORDER BY people DESC
 MATCH (p:Person) WHERE p.age >= 40 AND p:Manager RETURN p
 MATCH path = (a)-[:MANAGES]->(b) RETURN path
+MATCH (n) OPTIONAL MATCH (n)-[r]->(m) RETURN n, r, m
+MATCH (p:Person) OPTIONAL MATCH (p)-[:MANAGES]->(m) RETURN p.name, count(m) AS reports ORDER BY reports DESC
 ```
 
 Then click a node on **2D** or **3D** and **Expand neighbours**.
@@ -84,11 +86,12 @@ Then click a node on **2D** or **3D** and **Expand neighbours**.
 ## The queries it understands
 
 **It is not an openCypher engine.** It understands what the page sends by itself (the side panel's
-lists and queries, expanding, the starting query), and queries of this shape:
+lists and queries, expanding, the query it starts with), and queries of this shape:
 
 ```text
 [EXPLAIN] MATCH [p =] (a:Label {key: value})[-[r:TYPE {key: value}]->(b:Label)]
 [WHERE condition AND condition ...]
+[[OPTIONAL] MATCH ... [WHERE ...]] ...
 RETURN item, item ...
 [ORDER BY column [DESC], ...] [SKIP n] [LIMIT n]
 ```
@@ -96,9 +99,10 @@ RETURN item, item ...
 | Part | What it understands |
 |---|---|
 | Pattern | One node, or one relationship between two nodes: `->`, `<-`, or `-` for either way. Labels, a type, and properties to match. `p =` returns it as a path |
+| More clauses | Any number of `MATCH` and `OPTIONAL MATCH` clauses, each with one pattern and its own `WHERE`. A variable named again is the same node or relationship. Where an `OPTIONAL MATCH` finds nothing, its new variables are `null`, and its `WHERE` makes them `null` rather than dropping the row. Write a longer pattern as several clauses: `MATCH (a)-[r]->(b) MATCH (b)-[s]->(c)` |
 | `WHERE` | `a.key` compared with `=`, `<>`, `<`, `>`, `<=`, `>=`, `CONTAINS`, `STARTS WITH` or `ENDS WITH`; `id(a) = value`; `a:Label`; joined by `AND` |
 | Values | `'text'`, `"text"`, numbers, `true`, `false`, `null`, `$parameter` |
-| `RETURN` | `a`, `a.key`, `id(a)`, `type(r)`, `labels(a)`, `labels(a)[0]`, `count(*)` or `count(a)` (which counts by the other items), each with an optional `AS name` |
+| `RETURN` | `a`, `a.key`, `id(a)`, `type(r)`, `labels(a)`, `labels(a)[0]`, `count(*)` or `count(a)` (which counts by the other items; `count(a)` leaves out rows where `a` is `null`), each with an optional `AS name`. Any of them of a `null` is `null` |
 | `ORDER BY` | A returned column, or its `AS` name |
 | `EXPLAIN` | A short plan: the pattern, the condition and what is returned |
 | `CALL` | `db.labels()` and `db.relationshipTypes()`, as the page sends them |

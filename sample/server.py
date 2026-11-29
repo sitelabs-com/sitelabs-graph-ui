@@ -26,7 +26,8 @@ It is not an openCypher engine. It understands what the page itself sends, and q
 
     [EXPLAIN] MATCH [p =] (a:Label {key: value})[-[r:TYPE]->(b:Label)]
     [WHERE a.key = value AND id(b) = $id AND a:Label ...]
-    RETURN a, r.key, id(b), labels(a)[0] AS name, type(r), count(*) ...
+    [[OPTIONAL] MATCH ... [WHERE ...]] ...           (later clauses share the earlier ones' variables)
+    RETURN a, r.key, id(b), labels(a)[0] AS name, type(r), count(*), count(b) ...
     [ORDER BY name [DESC]] [SKIP n] [LIMIT n]
 
 and refuses writes, as a real server does for the page's read-only queries.
@@ -51,7 +52,8 @@ CONFIG = {"title": "Sample graph", "schema": True, "pages": True, "profile": Fal
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; "
        "img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'")
 SHAPES = ("MATCH (a:Label {key: value}) RETURN a; MATCH (a)-[r:TYPE]->(b) WHERE a.key = value RETURN a, r, b LIMIT 25; "
-          "RETURN may have a.key, id(a), type(r), labels(a)[0] AS x, count(*); then ORDER BY, SKIP, LIMIT")
+          "more MATCH or OPTIONAL MATCH clauses, each of one node or one relationship, sharing variables; "
+          "RETURN may have a.key, id(a), type(r), labels(a)[0] AS x, count(*), count(b); then ORDER BY, SKIP, LIMIT")
 
 
 class QueryError(Exception):
@@ -63,9 +65,13 @@ class Graph:
     def __init__(self, data: dict):
         self.nodes = {n["id"]: n for n in data["nodes"]}
         self.rels = list(data["relationships"])
+        self.touching: dict = {i: [] for i in self.nodes}     # node id -> its relationships, for matching from a bound node
         for r in self.rels:
             if r["start"] not in self.nodes or r["end"] not in self.nodes:
                 raise SystemExit(f"relationship {r['id']} joins a node that isn't in the graph")
+            self.touching[r["start"]].append(r)
+            if r["end"] != r["start"]:
+                self.touching[r["end"]].append(r)
 
     @classmethod
     def load(cls, path: Path, people: int = 0) -> "Graph":
@@ -114,10 +120,12 @@ def add_people(data: dict, count: int) -> None:
 VALUE = r"""'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?|true|false|null|\$\w+"""
 NODE = re.compile(r"\(\s*(\w+)?\s*((?::\s*`?\w+`?\s*)*)(\{[^{}]*\})?\s*\)")
 REL = re.compile(r"(<)?-\s*(?:\[\s*(\w+)?\s*(?::\s*`?(\w+)`?)?\s*(\{[^{}]*\})?\s*\])?\s*-(>)?")
-QUERY = re.compile(r"""^\s*(?P<explain>EXPLAIN\s+)?MATCH\s+(?:(?P<path>\w+)\s*=\s*)?(?P<pattern>.+?)
-                       (?:\s+WHERE\s+(?P<where>.+?))?\s+RETURN\s+(?P<ret>.+?)
+QUERY = re.compile(r"""^\s*(?P<explain>EXPLAIN\s+)?(?P<clauses>(?:OPTIONAL\s+)?MATCH\s.+?)\s+RETURN\s+(?P<ret>.+?)
                        (?:\s+ORDER\s+BY\s+(?P<order>.+?))?(?:\s+SKIP\s+(?P<skip>\d+))?(?:\s+LIMIT\s+(?P<limit>\d+))?\s*;?\s*$""",
                    re.I | re.S | re.X)
+CLAUSE_START = re.compile(r"\b(?:OPTIONAL\s+)?MATCH\b", re.I)
+CLAUSE = re.compile(r"^(?P<optional>OPTIONAL\s+)?MATCH\s+(?:(?P<path>\w+)\s*=\s*)?(?P<pattern>.+?)(?:\s+WHERE\s+(?P<where>.+?))?\s*$",
+                    re.I | re.S)
 WRITES = re.compile(r"\b(CREATE|MERGE|SET|DELETE|REMOVE|DETACH|DROP|LOAD\s+CSV)\b", re.I)
 
 
@@ -189,18 +197,24 @@ def compare(a, op: str, b) -> bool:
 def conditions(where: str | None, params: dict):
     """WHERE as a test on one match ({name: node or relationship}): conditions joined by AND."""
     tests = []
+
+    def obj(b, v):
+        if v not in b:
+            raise QueryError(f"{v} isn't defined in a MATCH before this WHERE")
+        return b[v] or {"id": None, "properties": {}, "labels": []}   # null (from OPTIONAL MATCH): nothing is true of it
     for part in re.split(r"\s+AND\s+", where or "", flags=re.I):
         part = part.strip()
         if not part:
             continue
         if m := re.fullmatch(rf"id\(\s*(\w+)\s*\)\s*=\s*({VALUE})", part, re.I):
             v, want = m.group(1), value(m.group(2), params)
-            tests.append(lambda b, v=v, want=want: str(b[v]["id"]) == str(want))
+            tests.append(lambda b, v=v, want=want: b[v] is not None and str(obj(b, v)["id"]) == str(want))
         elif m := re.fullmatch(rf"(\w+)\.(\w+)\s*(=|<>|<=|>=|<|>|CONTAINS|STARTS\s+WITH|ENDS\s+WITH)\s*({VALUE})", part, re.I):
             v, key, op, want = m.group(1), m.group(2), re.sub(r"\s+", " ", m.group(3)), value(m.group(4), params)
-            tests.append(lambda b, v=v, key=key, op=op, want=want: compare(b[v]["properties"].get(key), op, want))
+            tests.append(lambda b, v=v, key=key, op=op, want=want: obj(b, v) is not None and b[v] is not None
+                         and compare(obj(b, v)["properties"].get(key), op, want))
         elif m := re.fullmatch(r"(\w+)\s*:\s*`?(\w+)`?", part):
-            tests.append(lambda b, v=m.group(1), label=m.group(2): label in b[v].get("labels", []))
+            tests.append(lambda b, v=m.group(1), label=m.group(2): label in obj(b, v).get("labels", []))
         else:
             raise QueryError(f"the sample server can't test this in WHERE: {part}. It understands a.key = value, "
                              "id(a) = $id and a:Label, joined by AND")
@@ -215,29 +229,40 @@ def fits(node: dict, labels: list[str], want: dict) -> bool:
     return all(label in node["labels"] for label in labels) and all(node["properties"].get(k) == v for k, v in want.items())
 
 
-def matches(graph: Graph, pattern: str, path: str | None, params: dict) -> list[dict]:
-    """Every binding ({variable: node or relationship}) of a pattern of one node, or one relationship."""
+def matches(graph: Graph, pattern: str, path: str | None, params: dict, bound: dict, n: int) -> tuple[list[str], list[dict]]:
+    """A pattern of one node or one relationship: its variables, and every binding of it that agrees with bound
+    (what earlier clauses matched: the same variable is the same node or relationship). n numbers the clause, to
+    name its anonymous parts."""
     first = NODE.match(pattern)
     if not first:
         raise QueryError(f"the sample server can't match this pattern: {pattern}")
     a, a_labels, a_props = node_pattern(first, params)
+    a = a or f"_a{n}"
+    same = lambda v, x: v not in bound or (bound[v] is not None and bound[v]["id"] == x["id"])  # noqa: E731
     rest = pattern[first.end():].strip()
     if not rest:
         if path:
             raise QueryError("a path needs a relationship: MATCH p = (a)-[r]->(b)")
-        return [{a or "_a": n} for n in graph.nodes.values() if fits(n, a_labels, a_props)]
+        nodes = [bound[a]] if a in bound else graph.nodes.values()
+        return [a], [{**bound, a: x} for x in nodes if x is not None and fits(x, a_labels, a_props)]
     rel = REL.match(rest)
     second = rel and NODE.fullmatch(rest[rel.end():].strip())
     if not rel or not second:
-        raise QueryError(f"the sample server matches one node or one relationship, not: {pattern}")
+        raise QueryError(f"the sample server matches one node or one relationship in each MATCH, not: {pattern}. "
+                         "Write a longer pattern as several: MATCH (a)-[r]->(b) MATCH (b)-[s]->(c)")
     left, r, r_type, r_props, right = rel.groups()
     b, b_labels, b_props = node_pattern(second, params)
+    r, b = r or f"_r{n}", b or f"_b{n}"
     r_props = props(r_props, params)
+    names = [a, r, b] + ([path] if path else [])
+    if any(v in bound and bound[v] is None for v in (a, r, b)):
+        return names, []                                       # a null from an OPTIONAL MATCH matches nothing
+    rels = [bound[r]] if r in bound else graph.touching[bound[a]["id"]] if a in bound \
+        else graph.touching[bound[b]["id"]] if b in bound else graph.rels
     out = []
-    for x in graph.rels:
+    for x in rels:
         if (r_type and x["type"] != r_type) or any(x["properties"].get(k) != v for k, v in r_props.items()):
             continue
-        ends = []
         if right and not left:
             ends = [(x["start"], x["end"])]
         elif left and not right:
@@ -246,12 +271,12 @@ def matches(graph: Graph, pattern: str, path: str | None, params: dict) -> list[
             ends = [(x["start"], x["end"]), (x["end"], x["start"])] if x["start"] != x["end"] else [(x["start"], x["end"])]
         for s, e in ends:
             na, nb = graph.nodes[s], graph.nodes[e]
-            if fits(na, a_labels, a_props) and fits(nb, b_labels, b_props):
-                binding = {a or "_a": na, r or "_r": x, b or "_b": nb}
+            if fits(na, a_labels, a_props) and fits(nb, b_labels, b_props) and same(a, na) and same(b, nb) and same(r, x):
+                binding = {**bound, a: na, r: x, b: nb}
                 if path:
                     binding[path] = {"nodes": [na, nb], "relationships": [x]}
                 out.append(binding)
-    return out
+    return names, out
 
 
 def split_items(text: str) -> list[str]:
@@ -272,19 +297,23 @@ def expression(text: str):
 
     def var(b, v):
         if v not in b:
-            raise QueryError(f"{v} isn't defined in the MATCH")
+            raise QueryError(f"{v} isn't defined in a MATCH")
         return b[v]
+
+    def of(v, f):                                             # f of v's node or relationship; null when v is null
+        return lambda b: None if var(b, v) is None else f(var(b, v))
     if m := re.fullmatch(r"count\(\s*(\*|\w+)\s*\)", expr, re.I):
-        return column, None, True
+        arg = m.group(1)                                     # count(*) counts rows, count(x) the rows where x isn't null
+        return column, (lambda b: 1) if arg == "*" else (lambda b: 0 if var(b, arg) is None else 1), True
     if m := re.fullmatch(r"labels\(\s*(\w+)\s*\)(?:\[(\d+)\])?", expr, re.I):
         i = m.group(2)
-        return column, lambda b: (lambda ls: (ls[int(i)] if int(i) < len(ls) else None) if i else ls)(var(b, m.group(1))["labels"]), False
+        return column, of(m.group(1), lambda o: (o["labels"][int(i)] if int(i) < len(o["labels"]) else None) if i else o["labels"]), False
     if m := re.fullmatch(r"type\(\s*(\w+)\s*\)", expr, re.I):
-        return column, lambda b: var(b, m.group(1))["type"], False
+        return column, of(m.group(1), lambda o: o["type"]), False
     if m := re.fullmatch(r"id\(\s*(\w+)\s*\)", expr, re.I):
-        return column, lambda b: var(b, m.group(1))["id"], False
+        return column, of(m.group(1), lambda o: o["id"]), False
     if m := re.fullmatch(r"(\w+)\.(\w+)", expr):
-        return column, lambda b: var(b, m.group(1))["properties"].get(m.group(2)), False
+        return column, of(m.group(1), lambda o: o["properties"].get(m.group(2))), False
     if m := re.fullmatch(r"\w+", expr):
         return column, lambda b: var(b, expr), False
     raise QueryError(f"the sample server can't return this: {expr}. It returns a, a.key, id(a), type(r), "
@@ -311,22 +340,42 @@ def run(graph: Graph, query: str, params: dict | None = None) -> dict:
     if not found:
         raise QueryError(f"the sample server doesn't understand this query. It understands: {SHAPES}")
     part = lambda name: query[found.start(name):found.end(name)] if found.group(name) is not None else None  # noqa: E731
+    clauses = []                                           # (optional, path, pattern, where), each cut from the query itself
+    start, end = found.start("clauses"), found.end("clauses")
+    cuts = [m.start() for m in CLAUSE_START.finditer(bare, start, end)] + [end]
+    for i, j in zip(cuts, cuts[1:]):
+        c = CLAUSE.match(bare[i:j].rstrip())
+        if not c:
+            raise QueryError(f"the sample server doesn't understand this clause: {query[i:j].strip()}")
+        cut = lambda g: query[i + c.start(g):i + c.end(g)].strip() if c.group(g) is not None else None  # noqa: E731
+        clauses.append((bool(c.group("optional")), c.group("path"), cut("pattern"), cut("where")))
     if found.group("explain"):
-        return {"columns": ["plan"], "rows": [{"plan": line} for line in (
-            f"Match {part('pattern').strip()}", f"Filter {part('where').strip()}" if part("where") else None,
-            f"Return {part('ret').strip()}") if line], "stats": {}}
-    bindings = [b for b in matches(graph, part("pattern").strip(), found.group("path"), params)
-                if conditions(part("where"), params)(b)]
+        plan = []
+        for optional, path, pattern, where in clauses:
+            plan += [f"{'Optional match' if optional else 'Match'} {(path + ' = ') if path else ''}{pattern}"]
+            plan += [f"  Filter {where}"] if where else []
+        return {"columns": ["plan"], "rows": [{"plan": line} for line in plan + [f"Return {part('ret').strip()}"]], "stats": {}}
+    bindings = [{}]
+    for n, (optional, path, pattern, where) in enumerate(clauses):
+        test, out = conditions(where, params), []
+        for bound in bindings:
+            names, found_here = matches(graph, pattern, path, params, bound, n)
+            kept = [b for b in found_here if test(b)]
+            out += kept or ([{**bound, **{v: None for v in names if v not in bound}}] if optional else [])
+        bindings = out
     items = [expression(x) for x in split_items(part("ret"))]
     columns = [c for c, _, _ in items]
     if any(is_count for _, _, is_count in items):            # count(): one row per group of the other items
         groups = {}
         for b in bindings:
             key = tuple(json.dumps(f(b), sort_keys=True) for _, f, is_count in items if not is_count)
-            groups.setdefault(key, [b, 0])[1] += 1
+            g = groups.setdefault(key, [b, {c: 0 for c, _, is_count in items if is_count}])
+            for c, f, is_count in items:
+                if is_count:
+                    g[1][c] += f(b)
         if not groups and all(is_count for _, _, is_count in items):
-            groups[()] = [None, 0]
-        rows = [{c: (n if is_count else f(b)) for c, f, is_count in items} for b, n in groups.values()]
+            groups[()] = [None, {c: 0 for c, _, _ in items}]
+        rows = [{c: (counts[c] if is_count else f(b)) for c, f, is_count in items} for b, counts in groups.values()]
     else:
         rows = [{c: f(b) for c, f, _ in items} for b in bindings]
     if part("order"):

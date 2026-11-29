@@ -44,6 +44,12 @@ def test_the_sample_graph_holds_together():
 
 
 def test_the_pages_own_queries():
+    html = (ROOT / "ui" / "console.html").read_text()
+    starting = html.split('aria-label="Query">', 1)[1].split("</textarea>", 1)[0]    # the query the page starts with
+    assert starting == "MATCH (n)\nOPTIONAL MATCH (n)-[r]->(m)\nRETURN n, r, m\nLIMIT 100"
+    whole = rows(starting.replace("\nLIMIT 100", ""))                       # every relationship, and every node
+    assert len(rows(starting)) == len(whole) < 100                          # the sample graph: all of it
+    assert len(S.run(S.Graph.load(S.GRAPH, people=200), starting)["rows"]) == 100   # a bigger graph: 100 rows
     counts = rows("MATCH (n) RETURN labels(n)[0] AS type, count(n) AS n ORDER BY type")
     assert [r["type"] for r in counts] == sorted(r["type"] for r in counts) and sum(r["n"] for r in counts) == len(G.nodes)
     assert {"label": "Person"} in rows("CALL db.labels() YIELD label RETURN label")
@@ -67,6 +73,24 @@ def test_patterns_conditions_and_returns():
     assert rows("MATCH (p:Person {name: 'MATCH x RETURN y'}) RETURN p // a keyword in a string") == []
     assert len(rows("MATCH (n) RETURN n SKIP 20 LIMIT 3")) == 3
     assert rows("EXPLAIN MATCH (n:Person) RETURN n")[0] == {"plan": "Match (n:Person)"}
+
+
+def test_optional_match_and_more_clauses():
+    every = rows("MATCH (n)\nOPTIONAL MATCH (n)-[r]->(m)\nRETURN n, r, m")
+    alone = [x["n"]["id"] for x in every if x["r"] is None]                 # no relationship out: r and m are null
+    assert len(every) == len(G.rels) + len(alone) and all(x["m"] is None for x in every if x["r"] is None)
+    assert set(alone) == {i for i in G.nodes if not any(r["start"] == i for r in G.rels)}
+    reports = rows("MATCH (p:Person) OPTIONAL MATCH (p)-[:MANAGES]->(m) RETURN p.name AS who, count(m) AS n ORDER BY n DESC")
+    assert reports[0] == {"who": "Ann Lee", "n": 4} and reports[-1]["n"] == 0 and len(reports) == 14
+    assert rows("MATCH (p {name: 'Mia Chen'}) OPTIONAL MATCH (p)-[w:WORKS_AT]->(c) RETURN c.name, type(w), id(c)") == \
+        [{"c.name": None, "type(w)": None, "id(c)": None}]
+    done = rows("MATCH (p:Person) OPTIONAL MATCH (p)-[:WORKS_ON]->(x) WHERE x.status = 'done' RETURN p.name, x.name")
+    assert len(done) == 14 and {r["x.name"] for r in done} == {None, "Delta"}  # WHERE on OPTIONAL MATCH keeps the rows
+    paused = rows("MATCH (a:Person)-[:WORKS_AT]->(c) MATCH (c)-[:OWNS]->(x) WHERE x.status = 'paused' RETURN a.name")
+    assert len(paused) == 5                                                 # the second clause starts from c
+    assert rows("OPTIONAL MATCH (n:Nobody) RETURN n, count(*)") == [{"n": None, "count(*)": 1}]
+    assert [r["plan"] for r in rows("EXPLAIN MATCH (n) OPTIONAL MATCH (n)-[r]->(m) RETURN n")] == \
+        ["Match (n)", "Optional match (n)-[r]->(m)", "Return n"]
 
 
 @pytest.mark.parametrize("query, says", [

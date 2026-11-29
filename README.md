@@ -24,10 +24,12 @@ the usual editor libraries' language modes use a bare name for the language that
 * **History:** the last 50 queries, in this browser, newest first. Click one to load it. Their text
   only, not their parameters, which may be private. **Clear** forgets them.
 * **The answer** as a table (the first 2,000 rows), in 3D, in 2D, or as JSON.
-* **The graph views:** the nodes, relationships and paths in the answer, coloured by first label, with
+* **The graph views:** the nodes, relationships and paths in the answer, each node an icon for its
+  first label ([Lucide](https://lucide.dev)'s), coloured by first label, with
   each node's name and each relationship's type written on them (up to 300 nodes; **Names** switches
   them off). Hover for a label, click a node for everything about it. A relationship whose ends the answer didn't
   return gets grey placeholders. Everything from the graph is escaped before it is shown.
+* **Pinning:** drag a node and it stays where you drop it; right-click it to let it go.
 * **Expanding:** click a node, then **Expand neighbours**, to add what it connects to (its first 100
   relationships), and carry on from there: the way to explore a graph too big to draw. What was
   expanded stays when you switch between 3D and 2D, is drawn whatever the size limit, and goes with the
@@ -100,7 +102,7 @@ python sample/server.py          # then open http://127.0.0.1:5055/console
 A small server with a sample graph, and nothing else to run: the standard library only. In VS Code,
 **Run and Debug → Sample graph** (F5) starts it and opens the browser. It serves the page from this
 checkout, so edit `ui/console.html` and reload. It understands the page's own queries and simple
-`MATCH` queries, not all of openCypher ([docs/sample-graph.md](docs/sample-graph.md)).
+`MATCH` and `OPTIONAL MATCH` queries, not all of openCypher ([docs/sample-graph.md](docs/sample-graph.md)).
 
 ## Testing
 

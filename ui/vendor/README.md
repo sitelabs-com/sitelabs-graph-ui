@@ -10,3 +10,7 @@ An install records their hashes in MANIFEST.json, which each project's tests che
 
 To update: download the package's tarball from registry.npmjs.org, copy `dist/<name>.min.js` here, and
 update this table.
+
+The node icons are [Lucide](https://lucide.dev) 1.70.0's (`lucide-static`, ISC: `LICENSE-lucide` here),
+written into `console.html` as path data by `tools/icons.py` rather than kept as a file here, so a
+server serves nothing more for them (docs/development.md#the-node-icons).

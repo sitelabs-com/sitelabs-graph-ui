@@ -22,7 +22,8 @@ someone else may have written. The page:
 
 * escapes them (`&`, `<`, `>`, `"`) before putting them into HTML, or sets them as text;
 * escapes the graph views' hover labels, which the libraries put into HTML;
-* draws the names on the graph as canvas text, which is pixels, never HTML;
+* draws the names on the graph as canvas text, which is pixels, never HTML, and the icons from the
+  page's own path data (a server's `icons` choice can only pick one of those, by name);
 * builds the query box's colouring from escaped text, so HTML typed or pasted into it is shown, not
   run (a test checks this).
 

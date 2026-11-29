@@ -265,6 +265,30 @@ def test_a_dragged_node_stays_where_it_is_dropped(page, kind):
     assert page.problems == []
 
 
+@pytest.mark.parametrize("kind", ["g2d", "g3d"])
+def test_hovering_highlights_a_node_its_neighbours_and_their_links(page, kind):
+    run(page, "MATCH (a)-[r]->(b) RETURN a, r")                         # Ann, and a KNOWS to a placeholder
+    page.click(f".tabs button[data-pane={kind}]")
+    until(page, "document.getElementById('stage').dataset.laidOut")
+    page.wait_for_timeout(700)
+    box = page.locator("#stage").bounding_box()
+
+    def screen(expr):                                                    # a point in the graph, on the page
+        at = page.evaluate(f"(() => {{ const o = {expr}; const s = view.graph2ScreenCoords(o.x, o.y, o.z); return [s.x, s.y]; }})()")
+        return box["x"] + 1 + at[0], box["y"] + 1 + at[1]
+    page.mouse.move(*screen("drawn.get('a')"))
+    until(page, "document.getElementById('stage').dataset.highlighted === '2'", 20)   # Ann and her neighbour
+    assert page.evaluate("hl.links.size") == 1 and page.evaluate("faded(drawn.get('a'))") is False
+    assert page.evaluate("view.linkDirectionalParticles()(view.graphData().links[0])") == 3
+    mid = "(() => { const l = view.graphData().links[0]; return {x: (l.source.x + l.target.x) / 2, y: (l.source.y + l.target.y) / 2, z: ((l.source.z || 0) + (l.target.z || 0)) / 2}; })()"
+    page.mouse.move(box["x"] + 5, box["y"] + 5)                          # away: nothing highlighted
+    until(page, "document.getElementById('stage').dataset.highlighted === '0'", 20)
+    if kind == "g2d":                                                    # a relationship: it and its ends (3D lines are too thin to hit)
+        page.mouse.move(*screen(mid))
+        until(page, "hl.links.size === 1 && hl.nodes.size === 2", 20)
+    assert page.problems == []
+
+
 def test_a_new_answer_forgets_what_was_expanded(page):
     run(page, "ONE")
     page.evaluate("extra.done.add('a'); extra.nodes.set('z', {id: 'z', labels: ['X'], properties: {}})")

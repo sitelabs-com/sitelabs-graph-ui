@@ -99,8 +99,14 @@ Each node has its name written under it, and each relationship its type, at its 
 | Scroll | Zoom | Zoom |
 | Drag a node | Move it, and pin it where you drop it | The same |
 | Right-click a pinned node | Let it go, back into the layout | The same |
-| Hover | Its labels, and its `name` or `title`; a relationship's type | The same |
+| Hover a node | Its labels and its `name` or `title`, and it, its neighbours and the relationships between them highlighted | The same |
+| Hover a relationship | Its type, and it and its two ends highlighted | The same (3D's thin lines are harder to hit) |
 | Click a node | Everything about it, in a panel | The same |
+
+**Highlighting:** while the pointer is on a node, it, its neighbours and the relationships between them
+stay as they are and everything else fades back; on a relationship, it and its two ends do. Highlighted
+relationships are thicker, in the accent colour, with particles moving along them from start to end. It
+works up to 1,000 nodes; past that, the 3D library would rebuild every line on each hover.
 
 **Pinning:** a node you drag stays where you drop it while the rest of the layout moves around it,
 so you can pull a graph into the shape you want. A pinned node has a second, outer ring in the text colour, and the

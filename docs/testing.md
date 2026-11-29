@@ -45,6 +45,7 @@ feature on, and `PLAIN`, none.
 | `test_install_copies_and_checks` | Installing writes a manifest with the version and every file; checking finds a changed file and an added one; installing again replaces its own copy; it refuses a folder it didn't install |
 | `test_the_page_shows_what_the_server_has` (full, plain) | The title from `config.json`; each feature's buttons shown or hidden; counts only with `schema`; a run sends `read_only` and `page_size` only with `pages`; both graph views lay out, with placeholders; a write is refused and shown; no script errors |
 | `test_expanding_a_node_adds_its_neighbours` (2D, 3D) | Clicking a node shows it; expanding sends its id, read-only, and adds its neighbour; it carries over to the other view; **Back to the answer** removes it |
+| `test_hovering_highlights_a_node_its_neighbours_and_their_links` (2D, 3D) | Hovering a node highlights it and its neighbour, with particles on their relationship; moving away clears it; in 2D, hovering a relationship highlights it and its ends |
 | `test_a_dragged_node_stays_where_it_is_dropped` (2D, 3D) | Dragging pins a node (its depth too, in 3D), the line above the graph counts it, it stays put while the layout goes on, and a right-click lets it go |
 | `test_a_new_answer_forgets_what_was_expanded` | A new query clears what was expanded |
 | `test_names_are_drawn_on_the_graph_and_can_be_switched_off` (2D, 3D) | A node's name is drawn, a placeholder's isn't; 3D uses its layer over the view; **Names** off clears them, and is remembered after a reload |

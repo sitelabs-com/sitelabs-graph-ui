@@ -81,7 +81,8 @@ The page uses: `ForceGraph3D` / `ForceGraph`, `graphData`, `nodeId`, `nodeColor`
 `cooldownTicks`, `onNodeClick`, `onEngineStop`, `zoomToFit`, `width`, `height`, `backgroundColor`,
 `_destructor`, `nodeRelSize`, `nodeCanvasObject`, `nodeCanvasObjectMode`, `linkCanvasObject`,
 `linkCanvasObjectMode`, `onRenderFramePre`, `onRenderFramePost`, `onNodeDragEnd`, `onNodeRightClick`,
-`d3ReheatSimulation`, and in 3D `showNavInfo`,
+`d3ReheatSimulation`, `onNodeHover`, `onLinkHover`, `linkWidth`, `linkDirectionalParticles`,
+`linkDirectionalParticleWidth`, `linkDirectionalParticleColor`, and in 3D `showNavInfo`,
 `nodeResolution`, `linkOpacity`, `nodeOpacity`, `camera` and `graph2ScreenCoords`. Check those still
 work after an update; the tests draw and click in both views.
 

@@ -374,11 +374,12 @@ function collect(cap) {
 }
 function tokens() {
   const css = getComputedStyle(document.documentElement), get = (k) => css.getPropertyValue(k).trim();
-  return {panel: get("--panel"), relationship: get("--relationship"), muted: get("--muted"), text: get("--text"),
+  return {panel: get("--panel"), relationship: get("--relationship"), muted: get("--muted"), text: get("--text"), accent: get("--accent"),
           nodes: ["--node", "--node2", "--node3", "--node4", "--node5", "--node6"].map(get)};
 }
 function closeView() {
   cancelAnimationFrame(overlayFrame); overlayFrame = 0; $("overlay").hidden = true;
+  hl = {nodes: new Set(), links: new Set()};
   if (view) { try { view._destructor(); } catch (e) { /* it may never have started */ } view = null; }
   drawn = new Map();
   $("stage").replaceChildren();
@@ -477,6 +478,31 @@ function iconFor(n) {                                   // n: the node from the 
 const glyphs = new Map();
 function glyph(name) { if (!glyphs.has(name)) glyphs.set(name, new Path2D(ICONS[name])); return glyphs.get(name); }
 // a node: a disc in its label's colour, ringed in the background's, with its icon on it in the background's colour
+// highlighting: the node or relationship under the pointer, and what touches it; the rest fades back
+let hl = {nodes: new Set(), links: new Set()};
+const DIM = 0.2;                                        // how much of a faded node or relationship still shows
+function highlighting() { return hl.nodes.size > 0; }
+function faded(x, isLink) { return highlighting() && !(isLink ? hl.links : hl.nodes).has(x); }
+function fade(colour, alpha) {                          // "#rrggbb" with an alpha; any other colour as it is
+  const m = /^#([0-9a-f]{6})$/i.exec(colour);
+  if (!m) return colour;
+  const n = parseInt(m[1], 16);
+  return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+function highlightGraph(nodes, links) {
+  if (!view || drawn.size > ICONS_UP_TO) return;        // big graphs: the 3D library would rebuild every line on each hover
+  hl = {nodes: new Set(nodes), links: new Set(links)};
+  $("stage").dataset.highlighted = hl.nodes.size;
+  // setting the accessors again makes the libraries look at every node and relationship again (and redraw)
+  view.nodeColor(view.nodeColor()).linkColor(view.linkColor()).linkWidth(view.linkWidth())
+    .linkDirectionalParticles(view.linkDirectionalParticles());
+}
+function hoverNode(o) {
+  if (!o) return highlightGraph([], []);
+  const links = view.graphData().links.filter((l) => l.source === o || l.target === o);
+  highlightGraph([o, ...links.map((l) => (l.source === o ? l.target : l.source))], links);
+}
+function hoverLink(l) { return l ? highlightGraph([l.source, l.target], [l]) : highlightGraph([], []); }
 function nodeIcon(ctx, o, x, y, r, theme, ring, px) {    // px: the radius on screen
   ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI);
   ctx.fillStyle = o.color; ctx.fill();
@@ -516,13 +542,19 @@ function decorate2d(theme) {
     .nodeCanvasObjectMode(() => (icons ? "replace" : "after")).linkCanvasObjectMode(() => "after")
     .nodeCanvasObject((o, ctx, scale) => {
       const r = Math.sqrt(o.expanded ? 3 : 1) * (icons ? SIZE_2D : 4);
+      ctx.globalAlpha = faded(o) ? DIM : 1;
       if (icons) nodeIcon(ctx, o, o.x, o.y, r, theme, 1.5 / scale, r * scale);
-      if (!namesShown() || !shortName(o)) return;
-      label(ctx, shortName(o), o.x, o.y + r + (icons && o.fx !== undefined ? 4.5 : 1.5) / scale, 11 / scale, theme.text, theme.panel); count++;
+      if (namesShown() && shortName(o)) {
+        label(ctx, shortName(o), o.x, o.y + r + (icons && o.fx !== undefined ? 4.5 : 1.5) / scale, 11 / scale, theme.text, theme.panel); count++;
+      }
+      ctx.globalAlpha = 1;
     })
     .linkCanvasObject((l, ctx, scale) => {
       if (!namesShown() || !l.type || typeof l.source !== "object") return;
-      label(ctx, l.type, (l.source.x + l.target.x) / 2, (l.source.y + l.target.y) / 2 - 4.5 / scale, 9 / scale, theme.muted, theme.panel);
+      ctx.globalAlpha = faded(l, true) ? DIM : 1;
+      label(ctx, l.type, (l.source.x + l.target.x) / 2, (l.source.y + l.target.y) / 2 - 4.5 / scale, 9 / scale,
+            hl.links.has(l) ? theme.text : theme.muted, theme.panel);
+      ctx.globalAlpha = 1;
     });
 }
 // 3D: the library draws in WebGL, so icons and names go on a 2D canvas over it, placed each frame at the nodes'
@@ -551,7 +583,10 @@ function decorate3d(theme) {
         const mid = {x: (l.source.x + l.target.x) / 2, y: (l.source.y + l.target.y) / 2, z: (l.source.z + l.target.z) / 2};
         if (depth(mid) <= 0) continue;
         const s = at(mid);
-        if (s.x >= 0 && s.x <= w && s.y >= 0 && s.y <= h) label(ctx, l.type, s.x, s.y - 5, 9, theme.muted, theme.panel);
+        if (s.x < 0 || s.x > w || s.y < 0 || s.y > h) continue;
+        ctx.globalAlpha = faded(l, true) ? DIM : 1;
+        label(ctx, l.type, s.x, s.y - 5, 9, hl.links.has(l) ? theme.text : theme.muted, theme.panel);
+        ctx.globalAlpha = 1;
       }
       const shown = [];
       for (const o of drawn.values()) {
@@ -567,9 +602,11 @@ function decorate3d(theme) {
       }
       shown.sort((a, b) => b.d - a.d);                  // the farthest first, so nearer ones cover them
       for (const {o, s, r} of shown) {
+        ctx.globalAlpha = faded(o) ? DIM : 1;
         if (icons) nodeIcon(ctx, o, s.x, s.y, r, theme, Math.max(1, r / 8), r);
         const name = names && shortName(o);
         if (name) { label(ctx, name, s.x, s.y + r + (icons && o.fx !== undefined ? 2 + Math.max(1, r / 8) * 2.3 : 2), 11, theme.text, theme.panel); count++; }
+        ctx.globalAlpha = 1;
       }
     }
     stage.dataset.names = count;
@@ -653,8 +690,14 @@ async function draw(kind) {
   layoutFrom = performance.now(); expandNote = ""; fitNext = true;
   describe(kind, found, "Laying it out…");
   view = new Graph(stage).width(stage.clientWidth).height(stage.clientHeight)
-    .backgroundColor(theme.panel).nodeId("id").nodeColor("color").nodeVal((x) => (x.expanded ? 3 : 1))
-    .nodeLabel((x) => esc(title(x))).linkLabel((x) => esc(x.type)).linkColor(() => theme.relationship)
+    .backgroundColor(theme.panel).nodeId("id").nodeVal((x) => (x.expanded ? 3 : 1))
+    .nodeColor((o) => (faded(o) ? fade(o.color, DIM) : o.color))
+    .nodeLabel((x) => esc(title(x))).linkLabel((x) => esc(x.type))
+    .linkColor((l) => (hl.links.has(l) ? theme.accent : faded(l, true) ? fade(theme.relationship, DIM) : theme.relationship))
+    .linkWidth((l) => (hl.links.has(l) ? 2.5 : kind === "g3d" ? 0 : 1))       // 3D: 0 is a plain line, anything more a tube
+    .linkDirectionalParticles((l) => (hl.links.has(l) ? 3 : 0)).linkDirectionalParticleWidth(kind === "g3d" ? 2 : 3)
+    .linkDirectionalParticleColor(() => theme.accent)
+    .onNodeHover(hoverNode).onLinkHover(hoverLink)
     .linkDirectionalArrowLength(big ? 0 : 3).linkDirectionalArrowRelPos(1)
     .cooldownTicks(big ? 120 : 300).onNodeClick(showDetails)
     .onNodeDragEnd((o) => { o.fx = o.x; o.fy = o.y; if (kind === "g3d") o.fz = o.z; })     // pinned where it was dropped

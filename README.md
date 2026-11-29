@@ -29,6 +29,7 @@ the usual editor libraries' language modes use a bare name for the language that
   each node's name and each relationship's type written on them (up to 300 nodes; **Names** switches
   them off). Hover for a label, click a node for everything about it. A relationship whose ends the answer didn't
   return gets grey placeholders. Everything from the graph is escaped before it is shown.
+* **Highlighting:** hover a node for it, its neighbours and their relationships, the rest faded back.
 * **Pinning:** drag a node and it stays where you drop it; right-click it to let it go.
 * **Expanding:** click a node, then **Expand neighbours**, to add what it connects to (its first 100
   relationships), and carry on from there: the way to explore a graph too big to draw. What was

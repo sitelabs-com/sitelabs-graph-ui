@@ -39,6 +39,8 @@ so it works on a private network. A project keeps a pinned copy of a release
   server), coloured by first
   label, with each node's name and each relationship's type written on them, up to 300 nodes. Hover
   for a label, click a node for all of it ([Graph views](graph-views.md)).
+* **Highlighting:** hover a node to see its neighbours and relationships, the rest faded back; hover a
+  relationship to see it and its ends ([Graph views](graph-views.md#moving-round)).
 * **Pinning:** drag a node and it stays where you drop it; right-click to let it go
   ([Graph views](graph-views.md#moving-round)).
 * **Expanding:** click a node, then **Expand neighbours**, to add what it connects to, and carry on

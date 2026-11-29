@@ -91,6 +91,17 @@ Focused answers read well in either view, at any size of graph. So the limit sta
 page says when a graph is too big to read, or too big for 3D, and expanding lets you start small. Very
 large answers (cosmos.gl draws hundreds of thousands of points) aren't worth adding for that reason.
 
+## Trying it locally
+
+```bash
+python sample/server.py          # then open http://127.0.0.1:5055/console
+```
+
+A small server with a sample graph, and nothing else to run: the standard library only. In VS Code,
+**Run and Debug → Sample graph** (F5) starts it and opens the browser. It serves the page from this
+checkout, so edit `ui/console.html` and reload. It understands the page's own queries and simple
+`MATCH` queries, not all of openCypher ([docs/sample-graph.md](docs/sample-graph.md)).
+
 ## Testing
 
 ```bash
@@ -99,7 +110,8 @@ python -m pytest
 ```
 
 [`tests/test_ui.py`](tests/test_ui.py) runs the page in a real browser against a stand-in server, once
-with every feature and once with none. Without Playwright, only the install is tested; CI (on every push
+with every feature and once with none; [`tests/test_sample.py`](tests/test_sample.py) tests the
+sample server, and the page against it. Without Playwright, only the install is tested; CI (on every push
 and pull request) installs it and sets `REQUIRE_BROWSER=1`, which turns that skip into a failure. Each
 project also tests the page against itself.
 

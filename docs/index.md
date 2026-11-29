@@ -36,6 +36,7 @@ answer as a table, in 3D, in 2D or as JSON. Start with [Features](features.md).
 | Document | Purpose | What's in it |
 |---|---|---|
 | [Development](development.md) | Working on the page | The repository, how the page is put together, trying a change, the vendored libraries, these docs |
+| [Sample graph](sample-graph.md) | Trying the page on its own | Running the sample server from VS Code or a terminal, the graph, the queries it understands, big graphs, your own graph |
 | [Tests](testing.md) | What the tests cover | Running them, the stand-in server, every test, CI, what isn't tested |
 | [How big a graph](graph-size.md) | How much is worth drawing | The measurements, what they show, the page's limits, measuring your own |
 

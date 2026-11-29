@@ -1,7 +1,7 @@
 <!-- menu -->
 [Features](features.md) · [Using the page](using.md) · [Serving it](serving.md) · **Development** · [Security](security.md) · [References](index.md)
 
-**Development:** [Overview](development.md) · **Tests** · [How big a graph](graph-size.md)
+**Development:** [Overview](development.md) · [Sample graph](sample-graph.md) · **Tests** · [How big a graph](graph-size.md)
 <!-- /menu -->
 
 # Tests
@@ -51,7 +51,20 @@ feature on, and `PLAIN`, none.
 | `test_completing_labels_and_keywords` | Labels after `:` and keywords complete with Tab and Enter; Escape closes; Tab indents; Escape, then Tab, leaves the box |
 | `test_history_keeps_the_last_queries_not_their_parameters` | Newest first, no repeats; no parameters stored; a click loads one; it survives a reload; **Clear** empties it |
 
-The first two browser tests also fail on any uncaught script error in the page.
+[tests/test_sample.py](../tests/test_sample.py) tests the [sample graph](sample-graph.md) server:
+
+| Test | What |
+|---|---|
+| `test_the_sample_graph_holds_together` | The graph's counts, labels and types add up |
+| `test_the_pages_own_queries` | The starting query's counts, the label and type lists, a label's and a type's queries, expanding |
+| `test_patterns_conditions_and_returns` | Property maps and parameters, `WHERE`, `ORDER BY`, `count(*)`, paths, a keyword inside a string, `SKIP` and `LIMIT`, `EXPLAIN` |
+| `test_what_it_refuses_says_why` | Writes, a syntax error with its offset, longer patterns, and what it can't do, each with its message |
+| `test_generated_people_for_big_graphs` | `--people` adds that many, connected, the same every time |
+| `test_the_server_serves_what_the_page_calls` | The page with its policy, `config.json`, the libraries and nothing else, `/schema`, pages and cursors (each read once), a refused write |
+| `test_the_page_against_the_sample_server` (browser) | The title and totals; a type's query from the side panel; 2D with names; a syntax error marked in the box; no script errors |
+
+The first two browser tests in `test_ui.py`, and the last in `test_sample.py`, also fail on any
+uncaught script error in the page.
 
 ## In CI
 

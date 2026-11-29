@@ -1,7 +1,7 @@
 <!-- menu -->
 [Features](features.md) · [Using the page](using.md) · [Serving it](serving.md) · **Development** · [Security](security.md) · [References](index.md)
 
-**Development:** [Overview](development.md) · [Tests](testing.md) · **How big a graph**
+**Development:** [Overview](development.md) · [Sample graph](sample-graph.md) · [Tests](testing.md) · **How big a graph**
 <!-- /menu -->
 
 # How big a graph
@@ -55,7 +55,8 @@ points (cosmos.gl, for example) aren't worth adding for that reason.
 
 ## Measuring your own
 
-Draw an answer of the size you care about, in each view, and read:
+Draw an answer of the size you care about, in each view (the [sample graph](sample-graph.md#trying-big-graphs)
+with `--people` makes one of any size), and read:
 
 * the layout time, from the line above the graph ("Laid out in N s"), or
   `document.getElementById('stage').dataset.laidOut` in the browser's console;

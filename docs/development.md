@@ -1,7 +1,7 @@
 <!-- menu -->
 [Features](features.md) · [Using the page](using.md) · [Serving it](serving.md) · **Development** · [Security](security.md) · [References](index.md)
 
-**Development:** **Overview** · [Tests](testing.md) · [How big a graph](graph-size.md)
+**Development:** **Overview** · [Sample graph](sample-graph.md) · [Tests](testing.md) · [How big a graph](graph-size.md)
 <!-- /menu -->
 
 # Development
@@ -15,6 +15,8 @@
 |---|---|
 | [ui/console.html](../ui/console.html) | The page: HTML, CSS and script in one file, no build |
 | [ui/vendor/](../ui/vendor) | The two graph libraries, unchanged from npm, and their licences |
+| [sample/](../sample) | A sample graph server, for trying the page on its own ([Sample graph](sample-graph.md)) |
+| [.vscode/launch.json](../.vscode/launch.json) | Run and Debug configurations for the sample graph |
 | [install.py](../install.py) | Copies a release into a project, and checks a copy ([Installing](installing.md)) |
 | [VERSION](../VERSION) | The release's version, written into each copy's manifest |
 | [tests/test_ui.py](../tests/test_ui.py) | The page in a real browser against a stand-in server, and the install ([Tests](testing.md)) |
@@ -51,16 +53,20 @@ Colours are CSS variables on `:root`, set again for dark mode; the graph views r
 
 ## Trying a change
 
-The quickest way is the tests' stand-in server, which serves the page with every feature:
+**To look at it**, run the [sample graph](sample-graph.md): in VS Code, **Run and Debug → Sample graph**
+(F5), or `python sample/server.py`, then <http://127.0.0.1:5055/console>. It serves the page from this
+checkout, so edit `ui/console.html` and reload the browser.
+
+**To check it**, run the tests: the stand-in server serves the page with every feature, and the sample
+server with its graph:
 
 ```bash
 python -m pytest                      # everything
 python -m pytest -k completing        # one test
 ```
 
-To look at it by hand, serve it from a project (install your working copy into it,
-[Installing](installing.md)), or open a test with Playwright's inspector:
-`PWDEBUG=1 python -m pytest -k expanding`.
+To try it against a real server, install your working copy into a project ([Installing](installing.md)).
+To watch a test, open it with Playwright's inspector: `PWDEBUG=1 python -m pytest -k expanding`.
 
 ## The vendored libraries
 

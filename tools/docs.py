@@ -38,7 +38,8 @@ GROUPS = {
     "Using the page": [("using.md", "Overview"), ("graph-views.md", "Graph views")],
     "Serving it": [("serving.md", "Overview"), ("server-contract.md", "Server contract"),
                    ("installing.md", "Installing into a project")],
-    "Development": [("development.md", "Overview"), ("testing.md", "Tests"), ("graph-size.md", "How big a graph")],
+    "Development": [("development.md", "Overview"), ("sample-graph.md", "Sample graph"), ("testing.md", "Tests"),
+                    ("graph-size.md", "How big a graph")],
     "Security": [("security.md", "Overview")],
     "References": [("index.md", "All documents")],
 }

@@ -1,0 +1,871 @@
+{
+ "nodes": [
+  {
+   "id": "sydney",
+   "labels": [
+    "City"
+   ],
+   "properties": {
+    "name": "Sydney",
+    "population": 5450000,
+    "country": "Australia"
+   }
+  },
+  {
+   "id": "melbourne",
+   "labels": [
+    "City"
+   ],
+   "properties": {
+    "name": "Melbourne",
+    "population": 5320000,
+    "country": "Australia"
+   }
+  },
+  {
+   "id": "auckland",
+   "labels": [
+    "City"
+   ],
+   "properties": {
+    "name": "Auckland",
+    "population": 1740000,
+    "country": "New Zealand"
+   }
+  },
+  {
+   "id": "london",
+   "labels": [
+    "City"
+   ],
+   "properties": {
+    "name": "London",
+    "population": 9000000,
+    "country": "United Kingdom"
+   }
+  },
+  {
+   "id": "acme",
+   "labels": [
+    "Company"
+   ],
+   "properties": {
+    "name": "Acme Analytics",
+    "founded": 2012,
+    "employees": 120
+   }
+  },
+  {
+   "id": "harbour",
+   "labels": [
+    "Company"
+   ],
+   "properties": {
+    "name": "Blue Harbour Labs",
+    "founded": 2018,
+    "employees": 35
+   }
+  },
+  {
+   "id": "northwind",
+   "labels": [
+    "Company"
+   ],
+   "properties": {
+    "name": "Northwind Graphs",
+    "founded": 2005,
+    "employees": 410
+   }
+  },
+  {
+   "id": "atlas",
+   "labels": [
+    "Project"
+   ],
+   "properties": {
+    "name": "Atlas",
+    "status": "active",
+    "budget": 250000
+   }
+  },
+  {
+   "id": "beacon",
+   "labels": [
+    "Project"
+   ],
+   "properties": {
+    "name": "Beacon",
+    "status": "active",
+    "budget": 90000
+   }
+  },
+  {
+   "id": "cobalt",
+   "labels": [
+    "Project"
+   ],
+   "properties": {
+    "name": "Cobalt",
+    "status": "paused",
+    "budget": 400000
+   }
+  },
+  {
+   "id": "delta",
+   "labels": [
+    "Project"
+   ],
+   "properties": {
+    "name": "Delta",
+    "status": "done",
+    "budget": 60000
+   }
+  },
+  {
+   "id": "ann",
+   "labels": [
+    "Person",
+    "Manager"
+   ],
+   "properties": {
+    "name": "Ann Lee",
+    "age": 41
+   }
+  },
+  {
+   "id": "bob",
+   "labels": [
+    "Person"
+   ],
+   "properties": {
+    "name": "Bob Ng",
+    "age": 29
+   }
+  },
+  {
+   "id": "cara",
+   "labels": [
+    "Person"
+   ],
+   "properties": {
+    "name": "Cara Diaz",
+    "age": 35
+   }
+  },
+  {
+   "id": "dev",
+   "labels": [
+    "Person",
+    "Manager"
+   ],
+   "properties": {
+    "name": "Dev Patel",
+    "age": 38
+   }
+  },
+  {
+   "id": "eli",
+   "labels": [
+    "Person"
+   ],
+   "properties": {
+    "name": "Eli Moss",
+    "age": 26
+   }
+  },
+  {
+   "id": "fay",
+   "labels": [
+    "Person"
+   ],
+   "properties": {
+    "name": "Fay Wong",
+    "age": 33
+   }
+  },
+  {
+   "id": "gus",
+   "labels": [
+    "Person",
+    "Manager"
+   ],
+   "properties": {
+    "name": "Gus Kim",
+    "age": 47
+   }
+  },
+  {
+   "id": "hana",
+   "labels": [
+    "Person"
+   ],
+   "properties": {
+    "name": "Hana Sato",
+    "age": 31
+   }
+  },
+  {
+   "id": "ivan",
+   "labels": [
+    "Person"
+   ],
+   "properties": {
+    "name": "Ivan Petrov",
+    "age": 52
+   }
+  },
+  {
+   "id": "jo",
+   "labels": [
+    "Person"
+   ],
+   "properties": {
+    "name": "Jo Park",
+    "age": 24
+   }
+  },
+  {
+   "id": "kim",
+   "labels": [
+    "Person"
+   ],
+   "properties": {
+    "name": "Kim Tran",
+    "age": 36
+   }
+  },
+  {
+   "id": "leo",
+   "labels": [
+    "Person"
+   ],
+   "properties": {
+    "name": "Leo Rossi",
+    "age": 44
+   }
+  },
+  {
+   "id": "mia",
+   "labels": [
+    "Person"
+   ],
+   "properties": {
+    "name": "Mia Chen",
+    "age": 28
+   }
+  },
+  {
+   "id": "noah",
+   "labels": [
+    "Person"
+   ],
+   "properties": {
+    "name": "Noah Brown",
+    "age": 39
+   }
+  }
+ ],
+ "relationships": [
+  {
+   "id": "r1",
+   "type": "BASED_IN",
+   "start": "acme",
+   "end": "sydney",
+   "properties": {}
+  },
+  {
+   "id": "r2",
+   "type": "BASED_IN",
+   "start": "harbour",
+   "end": "auckland",
+   "properties": {}
+  },
+  {
+   "id": "r3",
+   "type": "BASED_IN",
+   "start": "northwind",
+   "end": "london",
+   "properties": {}
+  },
+  {
+   "id": "r4",
+   "type": "OWNS",
+   "start": "acme",
+   "end": "atlas",
+   "properties": {}
+  },
+  {
+   "id": "r5",
+   "type": "OWNS",
+   "start": "acme",
+   "end": "beacon",
+   "properties": {}
+  },
+  {
+   "id": "r6",
+   "type": "OWNS",
+   "start": "northwind",
+   "end": "cobalt",
+   "properties": {}
+  },
+  {
+   "id": "r7",
+   "type": "OWNS",
+   "start": "harbour",
+   "end": "delta",
+   "properties": {}
+  },
+  {
+   "id": "r8",
+   "type": "LIVES_IN",
+   "start": "ann",
+   "end": "sydney",
+   "properties": {}
+  },
+  {
+   "id": "r9",
+   "type": "WORKS_AT",
+   "start": "ann",
+   "end": "acme",
+   "properties": {
+    "role": "Head of data",
+    "since": 2014
+   }
+  },
+  {
+   "id": "r10",
+   "type": "LIVES_IN",
+   "start": "bob",
+   "end": "sydney",
+   "properties": {}
+  },
+  {
+   "id": "r11",
+   "type": "WORKS_AT",
+   "start": "bob",
+   "end": "acme",
+   "properties": {
+    "role": "Engineer",
+    "since": 2021
+   }
+  },
+  {
+   "id": "r12",
+   "type": "LIVES_IN",
+   "start": "cara",
+   "end": "melbourne",
+   "properties": {}
+  },
+  {
+   "id": "r13",
+   "type": "WORKS_AT",
+   "start": "cara",
+   "end": "acme",
+   "properties": {
+    "role": "Analyst",
+    "since": 2019
+   }
+  },
+  {
+   "id": "r14",
+   "type": "LIVES_IN",
+   "start": "dev",
+   "end": "auckland",
+   "properties": {}
+  },
+  {
+   "id": "r15",
+   "type": "WORKS_AT",
+   "start": "dev",
+   "end": "harbour",
+   "properties": {
+    "role": "Founder",
+    "since": 2018
+   }
+  },
+  {
+   "id": "r16",
+   "type": "LIVES_IN",
+   "start": "eli",
+   "end": "auckland",
+   "properties": {}
+  },
+  {
+   "id": "r17",
+   "type": "WORKS_AT",
+   "start": "eli",
+   "end": "harbour",
+   "properties": {
+    "role": "Engineer",
+    "since": 2023
+   }
+  },
+  {
+   "id": "r18",
+   "type": "LIVES_IN",
+   "start": "fay",
+   "end": "sydney",
+   "properties": {}
+  },
+  {
+   "id": "r19",
+   "type": "WORKS_AT",
+   "start": "fay",
+   "end": "acme",
+   "properties": {
+    "role": "Designer",
+    "since": 2020
+   }
+  },
+  {
+   "id": "r20",
+   "type": "LIVES_IN",
+   "start": "gus",
+   "end": "london",
+   "properties": {}
+  },
+  {
+   "id": "r21",
+   "type": "WORKS_AT",
+   "start": "gus",
+   "end": "northwind",
+   "properties": {
+    "role": "CTO",
+    "since": 2009
+   }
+  },
+  {
+   "id": "r22",
+   "type": "LIVES_IN",
+   "start": "hana",
+   "end": "london",
+   "properties": {}
+  },
+  {
+   "id": "r23",
+   "type": "WORKS_AT",
+   "start": "hana",
+   "end": "northwind",
+   "properties": {
+    "role": "Engineer",
+    "since": 2017
+   }
+  },
+  {
+   "id": "r24",
+   "type": "LIVES_IN",
+   "start": "ivan",
+   "end": "london",
+   "properties": {}
+  },
+  {
+   "id": "r25",
+   "type": "WORKS_AT",
+   "start": "ivan",
+   "end": "northwind",
+   "properties": {
+    "role": "Architect",
+    "since": 2006
+   }
+  },
+  {
+   "id": "r26",
+   "type": "LIVES_IN",
+   "start": "jo",
+   "end": "melbourne",
+   "properties": {}
+  },
+  {
+   "id": "r27",
+   "type": "WORKS_AT",
+   "start": "jo",
+   "end": "acme",
+   "properties": {
+    "role": "Intern",
+    "since": 2025
+   }
+  },
+  {
+   "id": "r28",
+   "type": "LIVES_IN",
+   "start": "kim",
+   "end": "auckland",
+   "properties": {}
+  },
+  {
+   "id": "r29",
+   "type": "WORKS_AT",
+   "start": "kim",
+   "end": "harbour",
+   "properties": {
+    "role": "Engineer",
+    "since": 2019
+   }
+  },
+  {
+   "id": "r30",
+   "type": "LIVES_IN",
+   "start": "leo",
+   "end": "london",
+   "properties": {}
+  },
+  {
+   "id": "r31",
+   "type": "WORKS_AT",
+   "start": "leo",
+   "end": "northwind",
+   "properties": {
+    "role": "Analyst",
+    "since": 2012
+   }
+  },
+  {
+   "id": "r32",
+   "type": "LIVES_IN",
+   "start": "mia",
+   "end": "sydney",
+   "properties": {}
+  },
+  {
+   "id": "r33",
+   "type": "LIVES_IN",
+   "start": "noah",
+   "end": "melbourne",
+   "properties": {}
+  },
+  {
+   "id": "r34",
+   "type": "WORKS_AT",
+   "start": "noah",
+   "end": "northwind",
+   "properties": {
+    "role": "Consultant",
+    "since": 2016
+   }
+  },
+  {
+   "id": "r35",
+   "type": "KNOWS",
+   "start": "ann",
+   "end": "bob",
+   "properties": {
+    "since": 2021
+   }
+  },
+  {
+   "id": "r36",
+   "type": "KNOWS",
+   "start": "ann",
+   "end": "cara",
+   "properties": {
+    "since": 2019
+   }
+  },
+  {
+   "id": "r37",
+   "type": "KNOWS",
+   "start": "ann",
+   "end": "fay",
+   "properties": {
+    "since": 2020
+   }
+  },
+  {
+   "id": "r38",
+   "type": "KNOWS",
+   "start": "bob",
+   "end": "fay",
+   "properties": {
+    "since": 2020
+   }
+  },
+  {
+   "id": "r39",
+   "type": "KNOWS",
+   "start": "bob",
+   "end": "mia",
+   "properties": {
+    "since": 2016
+   }
+  },
+  {
+   "id": "r40",
+   "type": "KNOWS",
+   "start": "cara",
+   "end": "jo",
+   "properties": {
+    "since": 2025
+   }
+  },
+  {
+   "id": "r41",
+   "type": "KNOWS",
+   "start": "cara",
+   "end": "noah",
+   "properties": {
+    "since": 2015
+   }
+  },
+  {
+   "id": "r42",
+   "type": "KNOWS",
+   "start": "dev",
+   "end": "eli",
+   "properties": {
+    "since": 2023
+   }
+  },
+  {
+   "id": "r43",
+   "type": "KNOWS",
+   "start": "dev",
+   "end": "kim",
+   "properties": {
+    "since": 2019
+   }
+  },
+  {
+   "id": "r44",
+   "type": "KNOWS",
+   "start": "dev",
+   "end": "ann",
+   "properties": {
+    "since": 2017
+   }
+  },
+  {
+   "id": "r45",
+   "type": "KNOWS",
+   "start": "gus",
+   "end": "hana",
+   "properties": {
+    "since": 2017
+   }
+  },
+  {
+   "id": "r46",
+   "type": "KNOWS",
+   "start": "gus",
+   "end": "ivan",
+   "properties": {
+    "since": 2006
+   }
+  },
+  {
+   "id": "r47",
+   "type": "KNOWS",
+   "start": "gus",
+   "end": "leo",
+   "properties": {
+    "since": 2012
+   }
+  },
+  {
+   "id": "r48",
+   "type": "KNOWS",
+   "start": "hana",
+   "end": "leo",
+   "properties": {
+    "since": 2018
+   }
+  },
+  {
+   "id": "r49",
+   "type": "KNOWS",
+   "start": "ivan",
+   "end": "noah",
+   "properties": {
+    "since": 2016
+   }
+  },
+  {
+   "id": "r50",
+   "type": "KNOWS",
+   "start": "mia",
+   "end": "fay",
+   "properties": {
+    "since": 2022
+   }
+  },
+  {
+   "id": "r51",
+   "type": "KNOWS",
+   "start": "kim",
+   "end": "eli",
+   "properties": {
+    "since": 2023
+   }
+  },
+  {
+   "id": "r52",
+   "type": "KNOWS",
+   "start": "noah",
+   "end": "gus",
+   "properties": {
+    "since": 2010
+   }
+  },
+  {
+   "id": "r53",
+   "type": "MANAGES",
+   "start": "ann",
+   "end": "bob",
+   "properties": {}
+  },
+  {
+   "id": "r54",
+   "type": "MANAGES",
+   "start": "ann",
+   "end": "cara",
+   "properties": {}
+  },
+  {
+   "id": "r55",
+   "type": "MANAGES",
+   "start": "ann",
+   "end": "fay",
+   "properties": {}
+  },
+  {
+   "id": "r56",
+   "type": "MANAGES",
+   "start": "ann",
+   "end": "jo",
+   "properties": {}
+  },
+  {
+   "id": "r57",
+   "type": "MANAGES",
+   "start": "dev",
+   "end": "eli",
+   "properties": {}
+  },
+  {
+   "id": "r58",
+   "type": "MANAGES",
+   "start": "dev",
+   "end": "kim",
+   "properties": {}
+  },
+  {
+   "id": "r59",
+   "type": "MANAGES",
+   "start": "gus",
+   "end": "hana",
+   "properties": {}
+  },
+  {
+   "id": "r60",
+   "type": "MANAGES",
+   "start": "gus",
+   "end": "ivan",
+   "properties": {}
+  },
+  {
+   "id": "r61",
+   "type": "MANAGES",
+   "start": "gus",
+   "end": "leo",
+   "properties": {}
+  },
+  {
+   "id": "r62",
+   "type": "WORKS_ON",
+   "start": "bob",
+   "end": "atlas",
+   "properties": {
+    "hours_a_week": 30
+   }
+  },
+  {
+   "id": "r63",
+   "type": "WORKS_ON",
+   "start": "fay",
+   "end": "atlas",
+   "properties": {
+    "hours_a_week": 20
+   }
+  },
+  {
+   "id": "r64",
+   "type": "WORKS_ON",
+   "start": "cara",
+   "end": "beacon",
+   "properties": {
+    "hours_a_week": 25
+   }
+  },
+  {
+   "id": "r65",
+   "type": "WORKS_ON",
+   "start": "jo",
+   "end": "beacon",
+   "properties": {
+    "hours_a_week": 15
+   }
+  },
+  {
+   "id": "r66",
+   "type": "WORKS_ON",
+   "start": "ann",
+   "end": "atlas",
+   "properties": {
+    "hours_a_week": 5
+   }
+  },
+  {
+   "id": "r67",
+   "type": "WORKS_ON",
+   "start": "hana",
+   "end": "cobalt",
+   "properties": {
+    "hours_a_week": 35
+   }
+  },
+  {
+   "id": "r68",
+   "type": "WORKS_ON",
+   "start": "ivan",
+   "end": "cobalt",
+   "properties": {
+    "hours_a_week": 20
+   }
+  },
+  {
+   "id": "r69",
+   "type": "WORKS_ON",
+   "start": "leo",
+   "end": "cobalt",
+   "properties": {
+    "hours_a_week": 10
+   }
+  },
+  {
+   "id": "r70",
+   "type": "WORKS_ON",
+   "start": "eli",
+   "end": "delta",
+   "properties": {
+    "hours_a_week": 40
+   }
+  },
+  {
+   "id": "r71",
+   "type": "WORKS_ON",
+   "start": "kim",
+   "end": "delta",
+   "properties": {
+    "hours_a_week": 30
+   }
+  },
+  {
+   "id": "r72",
+   "type": "WORKS_ON",
+   "start": "noah",
+   "end": "cobalt",
+   "properties": {
+    "hours_a_week": 8
+   }
+  }
+ ]
+}

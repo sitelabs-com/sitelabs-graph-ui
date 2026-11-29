@@ -1,0 +1,24 @@
+{
+  // Run and Debug (F5): the sample graph server, which opens the page in the browser when it is ready
+  // (docs/sample-graph.md). Needs the Python extension (ms-python.python) for "debugpy".
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Sample graph",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/sample/server.py",
+      "console": "integratedTerminal",
+      "serverReadyAction": { "pattern": "Open (http://\\S+)", "uriFormat": "%s", "action": "openExternally" }
+    },
+    {
+      "name": "Sample graph, with 2,000 more people",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/sample/server.py",
+      "args": ["--people", "2000"],
+      "console": "integratedTerminal",
+      "serverReadyAction": { "pattern": "Open (http://\\S+)", "uriFormat": "%s", "action": "openExternally" }
+    }
+  ]
+}

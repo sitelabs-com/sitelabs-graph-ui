@@ -44,6 +44,7 @@ nav:
       - Installing into a project: installing.md
   - Development:
       - Overview: development.md
+      - Sample graph: sample-graph.md
       - Tests: testing.md
       - How big a graph: graph-size.md
   - Security:
